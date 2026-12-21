@@ -1,0 +1,399 @@
+/* src/reactbits/Aurora/Aurora.css */
+.aurora-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.aurora-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* src/reactbits/SpotlightCard/SpotlightCard.css */
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 2rem;
+  border-radius: 1.5rem;
+  background-color: var(--spotlight-card-surface);
+  box-shadow: var(--spotlight-card-shadow);
+}
+.spotlight-card__light,
+.spotlight-card__grain,
+.spotlight-card__border,
+.spotlight-card__edge {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.spotlight-card__light,
+.spotlight-card__grain {
+  z-index: -1;
+  opacity: 0;
+}
+.spotlight-card__grain {
+  background-size: 160px 160px;
+  mix-blend-mode: overlay;
+}
+.spotlight-card__border,
+.spotlight-card__edge {
+  z-index: 1;
+  padding: 1px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.spotlight-card__border {
+  background: var(--spotlight-card-border);
+}
+.spotlight-card__edge {
+  opacity: 0;
+}
+
+/* src/reactbits/ShinyText/ShinyText.css */
+.shiny-text {
+  position: relative;
+  display: inline-block;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.shiny-text__glow {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: blur(0.14em);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* src/reactbits/GradientText/GradientText.css */
+.gradient-text {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  isolation: isolate;
+}
+.gradient-text--border {
+  padding: 0.35em 0.75em;
+  border-radius: 999px;
+}
+.gradient-text--border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: var(--gt-border);
+  border-radius: inherit;
+  background-image: var(--gt-gradient);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.gradient-text__inner {
+  position: relative;
+  display: inline-block;
+}
+.gradient-text__content {
+  display: inline-block;
+  background-image: var(--gt-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.gradient-text__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: var(--gt-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: blur(0.3em) saturate(1.4);
+  opacity: var(--gt-glow);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* src/landing.css */
+#landing {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
+  background: #0b1130;
+  color: #eef1fb;
+}
+#landing[hidden] {
+  display: none;
+}
+.ld {
+  position: relative;
+  min-height: 100%;
+}
+.ld-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.ld-bg > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ld-shade {
+  background:
+    radial-gradient(
+      70% 45% at 50% 32%,
+      #0b113099,
+      transparent 70%),
+    linear-gradient(#0b113000 40%, #0b1130 85%);
+}
+.ld-in {
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+}
+.ld-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ld-brand {
+  font-family:
+    "Chakra Petch",
+    Inter,
+    sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ld-brand i {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background:
+    conic-gradient(
+      #ff6b4a,
+      #ffd166,
+      #4cc9f0,
+      #4361ee,
+      #ff6b4a);
+}
+.ld-enter {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid #ffffff55;
+  background: #ffffff14;
+  color: #fff;
+  padding: 0 16px;
+  font: 600 15px Inter, sans-serif;
+  cursor: pointer;
+}
+.ld-enter:hover {
+  background: #ffffff26;
+}
+.ld-hero {
+  text-align: center;
+  padding: clamp(48px, 12vh, 120px) 0 36px;
+}
+.ld-hero h1 {
+  margin: 0;
+  text-shadow: 0 4px 30px #0b113080;
+  font-family:
+    "Chakra Petch",
+    Inter,
+    sans-serif;
+  font-size: clamp(48px, 10vw, 104px);
+  line-height: 1;
+  letter-spacing: .5px;
+}
+.ld-hero h1 .animated-gradient-text,
+.ld-hero h1 > * {
+  margin: 0 auto;
+}
+.ld-sub {
+  margin: 14px auto 26px;
+  font-size: clamp(17px, 2.2vw, 22px);
+  max-width: 36ch;
+}
+.ld-search {
+  position: relative;
+  max-width: 620px;
+  margin: 0 auto;
+}
+.ld-search input {
+  width: 100%;
+  height: 56px;
+  border-radius: 16px;
+  border: 1px solid #ffffff40;
+  background: #0b1130cc;
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font: 16px Inter, sans-serif;
+  padding: 0 18px;
+}
+.ld-search input::placeholder {
+  color: #aab4dc;
+}
+.ld-search input:focus-visible {
+  outline: 3px solid #ff6b4a;
+  outline-offset: 2px;
+}
+.ld-res {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 62px;
+  z-index: 5;
+  background: #141c45;
+  border: 1px solid #2a3570;
+  border-radius: 14px;
+  max-height: 340px;
+  overflow: auto;
+  text-align: start;
+  box-shadow: 0 18px 40px #0008;
+}
+.ld-res button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  color: #eef1fb;
+  font: 15px Inter, sans-serif;
+  text-align: start;
+  cursor: pointer;
+}
+.ld-res button.on,
+.ld-res button:hover {
+  background: #ffffff14;
+}
+.ld-res .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+.ld-res small {
+  margin-inline-start: auto;
+  color: #aab4dc;
+  flex: none;
+}
+.ld-stats {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  list-style: none;
+  padding: 0;
+  margin: 26px 0 0;
+  color: #c3cdf3;
+  font-size: 15px;
+}
+.ld-stats b {
+  font-family:
+    "Chakra Petch",
+    Inter,
+    sans-serif;
+  font-size: 24px;
+  color: #fff;
+  margin-inline-end: 6px;
+}
+.ld-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+.ld-card.spotlight-card {
+  padding: 0;
+  border-radius: 18px;
+}
+.ld-card button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  border: 0;
+  background: none;
+  color: #eef1fb;
+  text-align: start;
+  cursor: pointer;
+  font: 15px/1.4 Inter, sans-serif;
+  border-radius: 18px;
+}
+.ld-card button:focus-visible {
+  outline: 3px solid #ff6b4a;
+  outline-offset: -3px;
+}
+.ld-thumb {
+  width: 100%;
+  aspect-ratio: 4/3;
+  background-repeat: no-repeat;
+  border-radius: 12px;
+  background-color: #ffffff0d;
+  margin-bottom: 8px;
+}
+.ld-ct {
+  font-family:
+    "Chakra Petch",
+    Inter,
+    sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+.ld-cx {
+  color: #aab4dc;
+  font-size: 14px;
+}
+.ld-foot {
+  color: #8f9acb;
+  font-size: 13px;
+  text-align: center;
+  margin-top: 28px;
+}
+@media (prefers-reduced-motion:reduce) {
+  .ld-bg {
+    display: none;
+  }
+}
+.ld-res button.cat {
+  font-weight: 600;
+}
+.ld-res .ico {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: #8fa6ff;
+  color: #141c45;
+  font-size: 13px;
+}

@@ -1,0 +1,7 @@
+{
+  "name": "seedscope-tela-inicial",
+  "private": true,
+  "description": "Fonte da tela inicial (landing.js e landing.css). Rode ./build.sh e copie dist/ para a pasta do site.",
+  "dependencies": { "react": "18.3.1", "react-dom": "18.3.1" },
+  "devDependencies": { "esbuild": "0.24.2" }
+}
