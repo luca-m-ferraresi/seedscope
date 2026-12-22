@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seedscope: patterns e floats das skins do CS2</title>
+<meta name="description" content="Veja cada pattern (seed 0 a 1000) e cada float das skins do CS2, com 3D da skin real, porcentagem de fade e as listas de blue gem, Fire &amp; Ice, Doppler e luvas.">
+<meta property="og:title" content="Seedscope: patterns e floats das skins do CS2">
+<meta property="og:description" content="Escolha a skin, gire o seed e veja se ele vale mais.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<link rel="icon" type="image/svg+xml" href="./src/icone.svg">
+<script>
+(function(){var t=null;try{t=localStorage.getItem('tema')}catch(e){}
+document.documentElement.dataset.tema=t||(matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro')})();
+</script>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="site"></div>
+<noscript>O Seedscope precisa de JavaScript para mostrar as skins.</noscript>
+<script type="module" src="./src/main.jsx"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+@import 'tailwindcss';
+
+@font-face { font-family: Archivo; src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: 'Big Shoulders Stencil'; src: url('@fontsource-variable/big-shoulders-stencil/files/big-shoulders-stencil-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+
+/* Aço de arma no escuro, bancada de aço no claro. A cor forte do site é a palha do aço temperado;
+   as outras cores que aparecem são sempre dado: a faixa do seed, a fase ou a raridade. */
+:root {
+  --fundo: #1b2127; --chapa: #232b32; --chapa2: #2d3740; --linha: #3b4752; --tinta: #edf1f4; --suave: #a3b0bc;
+  --palha: #f0b83d; --sobre-palha: #1b1608; --foco: #7db4ff; --bancada: #2a333b;
+  color-scheme: dark;
+}
+:root[data-tema='claro'] {
+  --fundo: #dde2e6; --chapa: #edf0f2; --chapa2: #d2d9de; --linha: #b4bfc8; --tinta: #14191e; --suave: #4a5661;
+  --palha: #eeb02c; --sobre-palha: #1b1608; --foco: #1f5bd6; --bancada: #c9d1d7;
+  color-scheme: light;
+}
+@theme inline {
+  --color-fundo: var(--fundo); --color-chapa: var(--chapa); --color-chapa2: var(--chapa2); --color-linha: var(--linha);
+  --color-tinta: var(--tinta); --color-suave: var(--suave); --color-palha: var(--palha); --color-sobre-palha: var(--sobre-palha); --color-bancada: var(--bancada);
+  --font-sans: Archivo, system-ui, sans-serif; --font-seed: 'Big Shoulders Stencil', Archivo, sans-serif;
+  --breakpoint-xs: 26rem;
+}
+@layer base {
+  html { background: var(--fundo); scrollbar-color: var(--linha) var(--fundo); }
+  body { background: var(--fundo); color: var(--tinta); font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  button, a, [role='slider'] { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: 3px; }
+  ::selection { background: var(--palha); color: var(--sobre-palha); }
+  input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  input[type='number'] { appearance: textfield; -moz-appearance: textfield; }
+  input[type='search']::-webkit-search-cancel-button { appearance: none; }
+}
+@layer components {
+  .faixa { width: 100%; max-width: 84rem; margin-inline: auto; padding-inline: 1.25rem; }
+  .titulo { font-stretch: 116%; font-weight: 720; line-height: 1.04; letter-spacing: -0.022em; text-wrap: balance; }
+  .num { font-variant-numeric: tabular-nums; }
+  .botao { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding-inline: 1rem; border-radius: 5px; font-weight: 620; white-space: nowrap; transition: background-color .15s, border-color .15s; }
+  .botao-forte { background: var(--palha); color: var(--sobre-palha); }
+  .botao-forte:hover { background: color-mix(in oklab, var(--palha) 86%, white); }
+  .botao-leve { border: 1px solid var(--linha); color: var(--tinta); }
+  .botao-leve:hover { background: var(--chapa2); }
+  .botao-leve:disabled { opacity: .45; }
+  /* Caixa 4:3 que cabe inteira no espaço que tiver */
+  .cabe { container-type: size; display: grid; place-items: center; }
+  .cabe > * { position: relative; aspect-ratio: 4 / 3; width: min(100cqw, 133.33cqh); }
+  .ligacao { text-decoration: underline; text-decoration-color: var(--linha); text-underline-offset: .2em; text-decoration-thickness: 1.5px; }
+  .ligacao:hover { text-decoration-color: var(--palha); }
+  .sem-barra { scrollbar-width: none; }
+  .sem-barra::-webkit-scrollbar { display: none; }
+}
+@property --luz { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@layer components {
+  /* Chapa de seed: número gravado, com a cor da faixa na lateral */
+  .seed { display: inline-flex; align-items: center; min-height: 2.5rem; min-width: 3.25rem; justify-content: center; padding-inline: .7rem; border-radius: 4px; background: var(--chapa2); font-weight: 640; font-variant-numeric: tabular-nums; box-shadow: inset 4px 0 0 var(--c, var(--linha)); }
+  .seed:hover { background: color-mix(in oklab, var(--c, var(--linha)) 28%, var(--chapa2)); }
+  .seed[aria-current='true'] { background: var(--tinta); color: var(--fundo); }
+
+  /* Célula de inventário: a barra de raridade fica embaixo, como no jogo */
+  .celula { position: relative; display: block; overflow: hidden; border-radius: 4px; background: linear-gradient(var(--bancada), var(--chapa)); box-shadow: inset 0 -4px 0 var(--rc, var(--linha)); }
+  .celula > .arte { transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+  .item:hover .arte { transform: scale(1.05); }
+  .arte { width: 100%; aspect-ratio: 4 / 3; background-repeat: no-repeat; }
+
+  .palco { position: relative; overflow: hidden; background: radial-gradient(ellipse 70% 78% at 50% 46%, var(--bancada), var(--chapa) 78%); }
+  .palco::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 58% 74% at 50% 50%, var(--luz, transparent), color-mix(in srgb, var(--luz, transparent) 38%, transparent) 38%, transparent 78%); opacity: .42; transition: opacity .3s; }
+  :root[data-tema='claro'] .palco::before { opacity: .3; }
+  .palco { transition: --luz .35s; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0s !important; animation-duration: 0s !important; } }

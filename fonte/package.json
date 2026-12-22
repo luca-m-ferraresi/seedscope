@@ -1,0 +1,31 @@
+{
+  "name": "seedscope",
+  "private": true,
+  "type": "module",
+  "description": "Código-fonte do Seedscope. Rode npm run build para gerar o site na pasta de cima.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "dados": "node scripts/atualizar-dados.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/big-shoulders-stencil": "^5.3.1",
+    "@inspekt-gg/embed": "^0.2.0",
+    "clsx": "^2.1.1",
+    "cmdk": "^1.1.1",
+    "lucide-react": "^1.95.0",
+    "motion": "^15.0.3",
+    "radix-ui": "^1.9.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.4.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5"
+  }
+}
