@@ -41,7 +41,7 @@ function Rodape() {
   return (
     <footer className="mt-20 border-t border-linha"><div className="faixa grid gap-x-12 gap-y-4 py-10 pb-28 text-[.95rem] text-suave md:grid-cols-2 md:pb-10">
       <p className="max-w-[60ch]"><strong className="text-tinta">3D real:</strong> visualizador do <a className="ligacao" href="https://inspekt.gg" target="_blank" rel="noopener">Inspekt</a>, que mostra a skin exata em cada seed e float. <strong className="text-tinta">Prévia:</strong> redistribui a pintura da foto com o deslocamento e o giro reais do seed. Mostra para onde o pattern anda, não a imagem exata do jogo.</p>
-      <p className="max-w-[60ch]">Dados e imagens vêm de arquivos públicos do jogo e do Steam.{precos && <> Os preços vêm do <a className="ligacao" href="https://skinport.com" target="_blank" rel="noopener">Skinport</a> e servem só de referência.</>} Counter-Strike e as skins pertencem à Valve. Site sem ligação com a Valve nem com o Skinport.</p>
+      <p className="max-w-[60ch]">Dados e imagens vêm de arquivos públicos do jogo e do Steam.{precos && <> Os preços vêm do <a className="ligacao" href="https://skinport.com" target="_blank" rel="noopener">Skinport</a> e, por seed, do <a className="ligacao" href="https://cs2pattern-prices.com" target="_blank" rel="noopener">cs2pattern-prices.com</a>. Servem só de referência.</>} Counter-Strike e as skins pertencem à Valve. Site sem ligação com a Valve nem com esses sites.</p>
     </div></footer>
   );
 }

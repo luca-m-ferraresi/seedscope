@@ -40,12 +40,23 @@ export const SRC={
  cws:["Skeleton Crimson Web","https://profilerr.net/skeleton-crimson-web-guide/"],
  cwc:["Classic Crimson Web","https://profilerr.net/classic-knife-crimson-web-guide/"],
  htd:["Desert Eagle Heat Treated","https://lis-skins.com/blog/desert-eagle-heat-treated-pattern-guide/"],
- ht5:["Five-SeveN Heat Treated","https://www.hotspawn.com/?p=173814"]};
+ ht5:["Five-SeveN Heat Treated","https://www.hotspawn.com/?p=173814"],
+ kch:["Blue gems da Karambit (Skinflow)","https://skinflow.gg/blog/karambit-blue-gem"],
+ cpk:["Grupos da Karambit (cs2pattern-prices)","https://cs2pattern-prices.com/weapons/karambit/case-hardened/blue-gems-1"],
+ cpb:["Grupos da Butterfly (cs2pattern-prices)","https://cs2pattern-prices.com/weapons/butterfly-knife/case-hardened/blue-gems-1"]};
 export const GOLD="#d4a017",GOLD2="#e8c35a";
 export const BLUE=["#1f5bff","#3f7bff","#76a3ff","#a9c4f2"];
 export const T=(name,c,d,seeds)=>({name,c,d,seeds});
 export const CH_GOLD={"Navaja Knife":[36],"Falchion Knife":[926,279,386],"Bowie Knife":[113,599],"Gut Knife":[837],"Classic Knife":[943,527],"Flip Knife":[731],"Huntsman Knife":[759,41],"Survival Knife":[927,159],"Paracord Knife":[521],"Ursus Knife":[425],"Nomad Knife":[39,912],"Stiletto Knife":[268,895],"Bayonet":[395,848,359],"Talon Knife":[834,993,757,852,802],"Skeleton Knife":[914,943],"M9 Bayonet":[739,787,471],"Karambit":[896,231,939,388],"Butterfly Knife":[75,599]};
 export const CH_KNIFE={"Karambit":[387],"M9 Bayonet":[601],"Butterfly Knife":[494],"Bayonet":[555,592,670],"Talon Knife":[146,442],"Skeleton Knife":[387,601],"Flip Knife":[670],"Bowie Knife":[182],"Huntsman Knife":[618],"Falchion Knife":[494,991],"Gut Knife":[567],"Shadow Daggers":[56],"Navaja Knife":[398,407,838],"Nomad Knife":[888],"Stiletto Knife":[182,398],"Ursus Knife":[916,365],"Paracord Knife":[398],"Survival Knife":[403],"Classic Knife":[387,670],"Kukri Knife":[371,494]};
+// Tiers a mais de Case Hardened por faca. Entram entre o blue gem #1 e o gold gem.
+export const CH_TIERS={
+ "Karambit":{src:["kch","cpk"],tiers:[
+  T("Blue gem tier 1",BLUE[1],"Lâmina quase toda azul. As listas não concordam em todos estes seeds.",[442,269,321,73,955,853,902,507,776,463,510,809,888,905]),
+  T("Blue gem tier 2",BLUE[2],"Muito azul, com partes douradas ou roxas.",[698,670,130,375,664,828,74,282,453,868,377,891,798,341,541,713,661,494,4,182,823,273,838,917,82,721,470,179])]},
+ "Butterfly Knife":{src:["cpb"],tiers:[
+  T("Blue gem tier 1",BLUE[1],"Lâmina quase toda azul, segundo o cs2pattern-prices.",[182,838,194,283,330,694,703,891,913,917])]}
+};
 export const GUIDE={
  "AK-47 | Case Hardened":{src:"ak",lead:"O 661 é o blue gem mais famoso do jogo.",tiers:[
   T("Blue gem tier 1",BLUE[0],"Dos melhores que existem: a arma fica quase toda azul no jogo.",[661,151,955,321,387,670,179]),
@@ -156,12 +167,57 @@ export const DP2={
  "★ Butterfly Knife | Doppler|Sapphire":{src:"msb",unv:1,lead:"Max Sapphire: azul mais limpo, quase sem manchas escuras. Lista de uma fonte só (Cubeskins), ainda não confirmada por outra.",tiers:[T("Max Sapphire","#1f5bff","O azul mais limpo, segundo a Cubeskins.",[41,72,92,153,180,241,242,252,281,374,420,468,503,576,602,664,704,771,807,874,888,965])]},
  "★ Butterfly Knife | Gamma Doppler|Emerald":{src:"meb",unv:1,lead:"Max Emerald: verde mais vivo, quase sem manchas escuras. Lista de uma fonte só (Cubeskins), ainda não confirmada por outra.",tiers:[T("Max Emerald","#1f9e5a","O verde mais limpo, segundo a Cubeskins.",[41,72,92,153,180,241,242,252,281,374,420,468,503,576,602,664,704,771,807,874,888,965])]}};
 
-// Quanto cada faixa vende acima de um seed comum, onde há levantamento de vendas por seed.
-// Só entraram faixas com 9 vendas ou mais. O 661 fica fora da conta porque vale muito mais que a faixa dele.
-export const VALOR = {
-  "AK-47 | Case Hardened": {
-    fonte:["cs2pattern-prices.com","https://cs2pattern-prices.com/deep-dives/ak-47-case-hardened-patterns"],ate:"20/12/2026",
-    faixas:{"Blue gem tier 1":{MW:31,FT:19,WW:16,BS:8.8},"Blue gem tier 2":{FN:1.9,MW:4.3,FT:3.4,WW:3.3,BS:2.1}},
-    vendas:{661:{FT:{usd:36000,quando:"setembro de 2026",float:0.1813}}}
-  }
+// ---------- Preço por seed ----------
+// O Skinport dá o preço por desgaste, mas não separa por seed. Aqui fica o que foi pesquisado à mão, em dólares.
+// O gráfico "Vendas do seed" se atualiza sozinho (cs2pattern-prices.com). Estes números não: confira de tempos em tempos e troque ATE.
+//   seeds:  registros de um seed em cada desgaste. Sem marca, é uma venda (com float e data).
+//           mediana = mediana das vendas do seed; oferta = proposta recusada, não houve venda; relato = venda noticiada, sem registro público.
+//   grupos: mediana do grupo no cs2pattern-prices, só com 3 vendas ou mais.
+//   faixas: quantas vezes a faixa vende acima de um seed comum. fora = seeds que valem bem mais que a própria faixa.
+const CPP=p=>["cs2pattern-prices.com","https://cs2pattern-prices.com/"+p];
+const med=o=>Object.fromEntries(Object.entries(o).map(([w,usd])=>[w,[{usd,mediana:1}]]));
+export const ATE="dezembro de 2026";
+export const VALOR={
+ "AK-47 | Case Hardened":{fonte:CPP("deep-dives/ak-47-case-hardened-patterns"),fora:[661],
+  faixas:{"Blue gem tier 1":{MW:31,FT:19,WW:16,BS:8.8},"Blue gem tier 2":{FN:1.9,MW:4.3,FT:3.4,WW:3.3,BS:2.1}},
+  seeds:{
+   661:{MW:[{usd:37499.95,quando:"2026-12-09",float:0.1458}],FT:[{usd:24000,quando:"2026-12-10",float:0.2462},{usd:36000,quando:"2026-09-27",float:0.1813}],
+    nota:["Com StatTrak é outro patamar: uma 661 FN foi vendida em particular por mais de US$ 1 milhão em junho de 2024, e uma MW com quatro Titan Holo saiu por US$ 400 mil em abril de 2023.","Tradeit","https://tradeit.gg/blog/most-expensive-cs2-skins"]},
+   151:med({FT:8500,WW:3295,BS:1860}),179:med({MW:6629,FT:3400}),321:med({FN:12341,FT:5700,WW:3686}),387:med({MW:12644,WW:4520}),670:med({MW:12700,FT:7199,WW:4250}),955:med({MW:6950,FT:4307,WW:2850,BS:1685})}},
+ "★ Karambit | Case Hardened":{fonte:CPP("weapons/karambit/case-hardened"),
+  grupos:{"blue-gems-2":{MW:4200},"blue-gems-3":{FT:1200,WW:1250}},
+  seeds:{
+   387:{FN:[{usd:1500000,oferta:1,quando:"2021",float:0.048,texto:"O dono recusou € 1,2 milhão (cerca de US$ 1,5 milhão) em 2021. É a única 387 FN conhecida e nunca foi vendida em público, então isto é uma oferta, não um preço de venda.",fonte:["Skinflow","https://skinflow.gg/blog/karambit-blue-gem"]}],
+    WW:[{usd:120000,relato:1,quando:"2023",fonte:["GhostCap","https://www.ghostcap.com/most-expensive-cs2-knife"]}]},
+   463:{MW:[{usd:22520,quando:"2026-10-08",float:0.1032}]},809:{FT:[{usd:15000,quando:"2026-10-19",float:0.3469}]},776:{BS:[{usd:7250,quando:"2026-11-27",float:0.903}]}}},
+ "★ M9 Bayonet | Case Hardened":{fonte:CPP("weapons/m9-bayonet/case-hardened"),
+  seeds:{601:{MW:[{usd:68315,relato:1,quando:"2025",texto:"Venda noticiada em 2025, por US$ 68.315, da cópia com o melhor float (0,096). Não achei registro público dela.",fonte:["GhostCap","https://www.ghostcap.com/most-expensive-cs2-knife"]}]}}},
+ "★ Butterfly Knife | Case Hardened":{fonte:CPP("weapons/butterfly-knife/case-hardened"),
+  grupos:{"blue-gems-1":{WW:2120},"blue-gems-2":{FT:1085,WW:974},"blue-gems-3":{MW:907,FT:695,WW:589,BS:652}},
+  seeds:{182:med({WW:10999}),838:med({MW:5047,FT:2700,WW:2120})}},
+ "★ Talon Knife | Case Hardened":{fonte:CPP("weapons/talon-knife/case-hardened"),
+  grupos:{"blue-gems-1":{WW:1815,BS:1185},"blue-gems-2":{MW:1131,FT:989,WW:736,BS:576},"blue-gems-3":{FT:495,WW:508},"blue-gems-4":{MW:490,FT:317}}},
+ "★ Skeleton Knife | Case Hardened":{fonte:CPP("weapons/skeleton-knife/case-hardened"),
+  grupos:{"blue-gems-2":{FT:1375},"blue-gems-3":{MW:538,FT:308,WW:316},"blue-gems-4":{MW:377,FT:248,WW:209,BS:205}}},
+ "★ Bayonet | Case Hardened":{fonte:CPP("weapons/bayonet/case-hardened"),
+  grupos:{"case-hardened-3":{WW:220},"case-hardened-4":{MW:272,FT:191,WW:187,BS:172}}},
+ "Five-SeveN | Case Hardened":{fonte:CPP("weapons/five-seven/case-hardened"),
+  grupos:{"blue-gems-1":{FT:240,WW:259,BS:58},"blue-gems-2":{FN:98,MW:75,FT:47,WW:29,BS:37},"blue-gems-3":{FN:73,MW:43,FT:24,WW:21,BS:21},"blue-gems-4":{FN:37,MW:19,FT:15,WW:14,BS:14}},
+  seeds:{278:med({FN:2156,MW:1099,FT:420,WW:350}),690:med({MW:834,FT:400,WW:284,BS:209}),868:med({FN:1381,MW:525,FT:315,WW:260,BS:182}),363:med({FN:520,MW:333,FT:235,WW:207})}},
+ "Desert Eagle | Heat Treated":{fonte:CPP("weapons/desert-eagle/heat-treated"),
+  grupos:{"blue-gems-1":{FN:555,MW:178,FT:69,WW:44,BS:33},"blue-gems-2":{FN:160,MW:55,FT:34,WW:24,BS:16},"blue-gems-3":{FN:47,MW:18,FT:13,WW:8.19,BS:4.27}}},
+ "★ Karambit | Marble Fade":{fonte:CPP("weapons/karambit/marble-fade"),
+  grupos:{"fire-ice-1":{FN:2079},"fire-ice-2":{FN:1571},"fire-ice-3":{FN:1200}},
+  seeds:{541:{FN:[{usd:6500,quando:"2026-11-18",float:0.0151}]},241:{FN:[{usd:2495,quando:"2026-10-25",float:0.0076},{usd:1930,quando:"2026-09-28",float:0.0316}]},393:{FN:[{usd:2079,quando:"2026-12-08",float:0.0097}]},
+   602:{FN:[{usd:1625,quando:"2026-12-10",float:0.0513}]},16:{FN:[{usd:1544.4,quando:"2026-10-31",float:0.065}]}}},
+ "★ Karambit | Crimson Web":{fonte:CPP("weapons/karambit/crimson-web"),
+  grupos:{"single-web-1":{FT:469,BS:430},"single-web-2":{MW:716,FT:465,WW:462,BS:421}}},
+ "★ Sport Gloves | Nocts":{fonte:CPP("weapons/sport-gloves/nocts"),
+  grupos:{"max-black-1":{MW:1025,FT:650,WW:535,BS:330},"max-black-2":{MW:1000,FT:580,WW:430,BS:375},"max-black-3":{MW:850,FT:477,WW:411,BS:327}}}
+};
+// Grupos usados até (ou se não) chegar a lista completa de api/seeds.
+export const GRUPOS={
+ "ak-47/case-hardened":{"blue-gems-1":[151,179,321,387,661,670,955]},
+ "karambit/case-hardened":{"blue-gems-1":[73,269,321,387,442,463,510,776,809,853,888,905]},
+ "karambit/marble-fade":{"fire-ice-1":[16,146,241,359,393,412,541,602,649,688,701]}
 };

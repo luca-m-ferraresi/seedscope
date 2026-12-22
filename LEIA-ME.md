@@ -7,12 +7,12 @@
 - `skins.json`: as skins, com float mínimo e máximo, raridade e faixa de pattern.
 - `sheets/`: as miniaturas. `img/`: os endereços das fotos grandes, que vêm do servidor de imagens do Steam.
 - `_headers`: diz ao Netlify para guardar miniaturas e fontes no navegador da pessoa.
-- `netlify/functions/` e `servidor/`: buscam os preços no Skinport.
+- `netlify/functions/` e `servidor/`: buscam os preços no Skinport e a lista de seeds do cs2pattern-prices.
 - `fonte/`: o código da interface.
 
 ## Publicar
 
-O Netlify publica sozinho quando o repositório muda. Ele só precisa servir a pasta raiz, sem comando de build. A função de preços em `netlify/functions` é achada sozinha.
+O Netlify publica sozinho quando o repositório muda. Ele só precisa servir a pasta raiz, sem comando de build. As funções em `netlify/functions` são achadas sozinhas.
 
 ## Links
 
@@ -23,18 +23,35 @@ O Netlify publica sozinho quando o repositório muda. Ele só precisa servir a p
 | `#catalogo`, `#catalogo-luvas`, `#catalogo-arma-ak47` | o catálogo |
 | `#melhores-patterns` | as listas de seeds |
 
-## Preços (Skinport)
+## Preços
+
+### Por desgaste (Skinport)
 
 Os preços vêm da API pública do Skinport (https://docs.skinport.com), sem chave e sem configuração. O Netlify busca a lista inteira a cada 3 horas, quando alguém visita, e mostra a mesma para todos.
 
 - **Preço do desgaste:** mediana das vendas de 30 dias. Com menos de 5 vendas, usa 90 dias. Sem venda nenhuma, usa o anúncio mais barato.
 - **Seed comum:** o preço do desgaste.
-- **Seed de lista ou fade a partir de 95%:** "a partir de" o preço do desgaste, porque o Skinport não separa por seed.
-- **AK-47 Case Hardened, blue gem tier 1 e 2:** o preço do desgaste × quanto a faixa vende acima do comum. Esses números são fixos e ficam em `VALOR`, no fim de `fonte/src/listas.js`, com a fonte e a data. Atualize de vez em quando.
 
-O float não muda o preço dentro do mesmo desgaste, e StatTrak e Souvenir não entram.
+StatTrak e Souvenir não entram.
 
 Se os preços sumirem muito, é porque o limite gratuito do Skinport é dividido com outros sites hospedados na mesma rede. Crie um acesso de API gratuito na sua conta do Skinport e preencha as variáveis `SKINPORT_CLIENT_ID` e `SKINPORT_CLIENT_SECRET` em Project configuration > Environment variables, no Netlify. Depois publique de novo.
+
+### Por seed (cs2pattern-prices.com)
+
+O gráfico "Vendas do seed" mostra as últimas vendas daquele seed no CSFloat. É um widget grátis do cs2pattern-prices.com, feito para outros sites, e se atualiza sozinho. A única condição é manter o link de crédito embaixo dele: não apague.
+
+`netlify/functions/seeds.mjs` lê o mapa do site deles uma vez por dia para saber quais seeds têm gráfico. Se falhar, só os seeds de `GRUPOS`, em `listas.js`, mostram o gráfico.
+
+### Preço em destaque dos seeds caros
+
+O número grande ao lado da skin usa o que foi pesquisado à mão, em `VALOR`, no fim de `fonte/src/listas.js`. A ordem é:
+
+1. Registro daquele seed e desgaste: venda (a de float mais perto), mediana, oferta recusada ou venda noticiada. O site diz qual dos quatro é.
+2. Mediana do grupo do seed, só com 3 vendas ou mais.
+3. AK-47 Case Hardened: preço comum × quantas vezes a faixa vende acima dele.
+4. Para o resto, o preço comum, com "a partir de" se o seed for de lista ou tiver fade a partir de 95%.
+
+Esses números não se atualizam sozinhos. Confira de tempos em tempos e troque `ATE`, que é a data mostrada no site.
 
 ## 3D (Inspekt)
 

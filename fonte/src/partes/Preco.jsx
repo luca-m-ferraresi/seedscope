@@ -1,30 +1,41 @@
 import { ExternalLink } from 'lucide-react';
-import { usePrecos, precoDe, porDesgaste, reais, cercaDe } from '../precos.js';
+import { usePrecos, precoDe, porDesgaste, gruposDaSkin, reais, cercaDe, dolares, quandoFoi } from '../precos.js';
+import { ATE } from '../listas.js';
 import { fixa, guiaDe, temFade } from '../motor.js';
 import { mudarFloat } from '../loja.js';
 
 const plural = (n, a, b) => `${n.toLocaleString('pt-BR')} ${n === 1 ? a : b}`, virgula = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 4 });
 
+const DE_SEED = ['venda', 'mediana', 'oferta', 'relato', 'grupo'];
+const descrever = (r, W, seed) => (r.mediana ? `a mediana do ${seed} em ${W} é ${dolares(r.usd)}` : r.oferta ? `o dono recusou ${dolares(r.usd)} em ${quandoFoi(r.quando)}` : `ele saiu por ${dolares(r.usd)} em ${W}, em ${quandoFoi(r.quando)}`);
+
 /** Preço em destaque, ao lado da skin. */
 export function PrecoResumo({ s, seed, flt }) {
-  const e = usePrecos();
-  if (!e.precos) return null;
-  const p = precoDe(e, s, seed, flt), W = p.w.sigla, b = p.base;
+  const e = usePrecos(), p = precoDe(e, s, seed, flt), W = p.w.sigla, b = p.base, r = p.r, deSeed = DE_SEED.includes(p.tipo);
+  if (!e.precos && !deSeed) return null;
   const origem = b && (b.dias ? `Mediana de ${plural(b.vendas, 'venda', 'vendas')} de ${W} no Skinport em ${b.dias} dias.` : `Sem vendas de ${W} em 90 dias. É o anúncio mais barato no Skinport.`);
-  const sobreSeed = fixa(s) ? 'Nesta skin o seed não muda nada.' : guiaDe(s)?.tiers.length || temFade(s) ? `O seed ${seed} é comum e não muda o preço.` : 'Não conheço lista de seeds mais caros para esta skin.';
-  const antes = { faixa: 'cerca de ', venda: p.valor && 'cerca de ', piso: 'a partir de ' }[p.tipo];
+  const comum = b ? ` Um ${W} comum sai por ${reais(b.valor)}.` : '', vazio = p.tipo === 'nada' || p.tipo === 'outro';
+  const sobreSeed = fixa(s) ? 'Nesta skin o seed não muda nada.' : guiaDe(s)?.tiers.length || temFade(s) || gruposDaSkin(e.grupos, s) ? `O seed ${seed} é comum e não muda o preço.` : 'Não conheço lista de seeds mais caros para esta skin.';
+  const topo = p.tipo === 'grupo' && p.faixa?.name.includes('#1');
+  const antes = p.tipo === 'piso' || topo ? 'a partir de ' : p.tipo === 'oferta' ? 'oferta de ' : p.valor && !['comum', 'perto'].includes(p.tipo) ? 'cerca de ' : '';
+  const fonte = r?.fonte ?? (deSeed || ['faixa', 'perto', 'outro'].includes(p.tipo) || p.irmao ? p.ref?.fonte : null);
   return (
     <div className="mt-5 border-t border-linha pt-4" aria-live="polite" data-preco={p.tipo}>
-      {p.tipo === 'nada' ? <p className="text-2xl font-bold text-suave">Sem preço em {W}</p>
-        : <p className="num text-3xl font-bold tracking-tight">{antes && <span className="text-lg font-semibold tracking-normal">{antes}</span>}{p.tipo === 'venda' && !p.valor ? `US$ ${p.usd.toLocaleString('pt-BR')}` : ['faixa', 'venda'].includes(p.tipo) ? cercaDe(p.valor) : reais(p.valor)}</p>}
+      {vazio ? <p className="text-2xl font-bold text-suave">Sem {p.tipo === 'nada' ? 'preço' : 'venda conhecida'} em {W}</p>
+        : <p className="num text-3xl font-bold tracking-tight">{antes && <span className="text-lg font-semibold tracking-normal">{antes}</span>}{!p.valor ? dolares(p.usd) : deSeed || p.tipo === 'faixa' ? cercaDe(p.valor) : reais(p.valor)}</p>}
       <p className="mt-1.5 text-sm text-suave">
         {p.tipo === 'nada' && 'Não houve venda em 90 dias nem há anúncio no Skinport.'}
         {p.tipo === 'comum' && <>{origem} {sobreSeed}</>}
-        {p.tipo === 'faixa' && <>Estimativa. Um {W} comum sai por {reais(b.valor)}, e os {p.faixa.name.toLowerCase()} vendem por cerca de {virgula(p.vezes)} vezes isso.</>}
-        {p.tipo === 'piso' && <>Um {W} comum custa isso. O {seed}{p.faixa ? ` (${p.faixa.name})` : ''} vale mais, mas não achei vendas suficientes por seed para dizer quanto.{p.venda && ` A última venda que achei foi de US$ ${p.venda.usd.toLocaleString('pt-BR')}, em FT, em ${p.venda.quando}.`}</>}
-        {p.tipo === 'venda' && <>Uma venda real: US$ {p.usd.toLocaleString('pt-BR')} em {p.quando}, com float {virgula(p.float)}.{b && ` Um ${W} comum sai por ${reais(b.valor)}.`}</>}
+        {p.tipo === 'faixa' && <>Estimativa.{comum} Os {p.faixa.name.toLowerCase()} vendem por cerca de {virgula(p.vezes)} vezes isso.</>}
+        {p.tipo === 'grupo' && <>Seeds do mesmo grupo ({p.grupo.nome}) vendem por {dolares(p.usd)} em {W}, na mediana até {ATE}.{topo && ' Este é o melhor do grupo e deve valer mais.'}{comum}</>}
+        {p.tipo === 'perto' && <>{origem} O grupo deste seed ({p.grupo.nome}) não vende acima do comum: a mediana é {dolares(p.usd)}.</>}
+        {p.tipo === 'piso' && <>Um {W} comum custa isso. O {seed}{p.faixa ? ` (${p.faixa.name})` : ''} {p.faixa || !p.grupo ? 'vale mais, mas não tenho um preço médio dele.' : 'faz parte de um grupo procurado.'}{p.irmao && ` Do mesmo tier, o ${p.irmao.seed} saiu por ${dolares(p.irmao.usd)} em ${W}.`}{p.grupo && ' O gráfico mais abaixo mostra as vendas dele, se houver.'}</>}
+        {p.tipo === 'mediana' && <>Mediana das vendas do {seed} em {W} até {ATE}: {dolares(p.usd)}.{comum}</>}
+        {p.tipo === 'venda' && <>Vendida por {dolares(p.usd)} em {quandoFoi(r.quando)}, com float {virgula(r.float)}.{comum}</>}
+        {(p.tipo === 'oferta' || p.tipo === 'relato') && <>{r.texto ?? `Venda noticiada em ${quandoFoi(r.quando)}, por cerca de ${dolares(p.usd)}. Não achei registro público dela.`}{comum}</>}
+        {p.tipo === 'outro' && <>Mas {descrever(r, p.outro, seed)}.{comum}{b && ` O ${seed} vale bem mais que isso.`}</>}
       </p>
-      {p.ref && <p className="mt-1 text-sm text-suave">Dados por seed: <a className="ligacao" href={p.ref.fonte[1]} target="_blank" rel="noopener">{p.ref.fonte[0]}</a>, até {p.ref.ate}.</p>}
+      {fonte && <p className="mt-1 text-sm text-suave">Fonte: <a className="ligacao" href={fonte[1]} target="_blank" rel="noopener">{fonte[0]}</a>.</p>}
     </div>
   );
 }
@@ -35,10 +46,10 @@ export function TabelaPrecos({ s, flt }) {
   if (!precos) return null;
   const l = porDesgaste(precos, s);
   return (
-    <section className="faixa pt-12">
+    <section className="min-w-0 max-w-4xl flex-1">
       <h2 className="titulo text-2xl">Preço por desgaste</h2>
       <p className="mt-2 max-w-[62ch] text-suave">Para um seed comum. Dentro do mesmo desgaste, float mais baixo costuma valer um pouco mais.</p>
-      <ul className="num mt-4 max-w-4xl divide-y divide-linha border-y border-linha">
+      <ul className="num mt-4 divide-y divide-linha border-y border-linha">
         {l.map(({ w, p }) => { const aqui = flt >= w.de && (flt < w.ate || w.ate === 1); return (
           <li key={w.sigla} className={'grid grid-cols-2 items-center gap-x-2 px-3 py-2 sm:gap-x-6 sm:grid-cols-[1.4fr_1fr_1.3fr_1.3fr] ' + (aqui ? 'bg-chapa' : '')}>
             <button type="button" onClick={() => mudarFloat(Math.max(w.de, s.mn) + (Math.min(w.ate, s.mx) - Math.max(w.de, s.mn)) * 0.3)} aria-current={aqui || undefined} className="flex min-h-10 items-center gap-2 text-left font-semibold whitespace-nowrap hover:underline"><span className={'h-5 w-1.5 shrink-0 ' + (aqui ? 'bg-palha' : 'bg-transparent')} />{w.pt} <span className="font-normal text-suave">{w.sigla}</span></button>

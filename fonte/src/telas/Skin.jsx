@@ -11,6 +11,8 @@ import Palco from '../partes/Palco.jsx';
 import Regua from '../partes/Regua.jsx';
 import Desgaste from '../partes/Desgaste.jsx';
 import { PrecoResumo, TabelaPrecos } from '../partes/Preco.jsx';
+import { VendasDoSeed } from '../partes/Vendas.jsx';
+import { grupoDe, gruposDaSkin, usePrecos } from '../precos.js';
 import { Dica, Item, corVisivel } from '../partes/basicos.jsx';
 
 const copiar = async (texto, msg) => { try { await navigator.clipboard.writeText(texto); toast.success(msg); } catch { toast.error('O navegador não deixou copiar'); } };
@@ -60,7 +62,7 @@ function Melhores({ s, seed, tema }) {
       <h2 className="titulo text-2xl">Melhores seeds</h2>
       <p className="mt-2 max-w-[62ch] text-suave">{g.lead}</p>
       <ul className="mt-2 divide-y divide-linha">{g.tiers.map(t => <Faixa key={s.slug + t.name} t={t} seed={seed} tema={tema} />)}</ul>
-      <p className="text-sm text-suave">Fonte: {[g.src, g.src2].filter(Boolean).map((k, i) => <span key={k}>{i > 0 && ', '}<a className="ligacao" href={SRC[k][1]} target="_blank" rel="noopener">{SRC[k][0]}</a></span>)}</p>
+      <p className="text-sm text-suave">Fonte: {[g.src, g.src2].flat().filter(Boolean).map((k, i) => <span key={k}>{i > 0 && ', '}<a className="ligacao" href={SRC[k][1]} target="_blank" rel="noopener">{SRC[k][0]}</a></span>)}</p>
     </section>
   );
 }
@@ -86,7 +88,10 @@ function Textura({ s, seed, flt, cor }) {
 
 export default function Skin() {
   const { skin: s, seed, flt, tema } = useLoja();
-  const a = avaliar(s, seed), cor = a.cor ? corVisivel(a.cor, tema) : null, marcas = marcasDe(s), bons = useMemo(() => bonsDe(s), [s]);
+  const grupo = usePrecos(e => grupoDe(e.grupos, s, seed)?.nome), acompanhada = usePrecos(e => !!gruposDaSkin(e.grupos, s)), a = { ...avaliar(s, seed) };
+  if (!a.cor && grupo) Object.assign(a, { titulo: 'Seed procurado', texto: `Faz parte do grupo ${grupo}, que os colecionadores acompanham. O gráfico mais abaixo mostra as vendas dele.` });
+  else if (!a.cor && !guiaDe(s) && acompanhada) Object.assign(a, { titulo: 'Pattern comum', texto: 'Não está em nenhum dos grupos valorizados desta skin. Eles aparecem mais abaixo, em Vendas por seed.' });
+  const cor = a.cor ? corVisivel(a.cor, tema) : null, marcas = marcasDe(s), bons = useMemo(() => bonsDe(s), [s]);
   const ant = bons.findLast(x => x < seed), prox = bons.find(x => x > seed), idArma = 'arma-' + s.w.toLowerCase().replace(/[^a-z0-9]/g, '');
   const outras = useMemo(() => { const l = ST.S.filter(x => x.k === s.k && !(x.pn === s.pn && x.ph)); const i = l.indexOf(s); return [...l.slice(i + 1), ...l.slice(0, Math.max(0, i))].sort((x, y) => y.r - x.r).slice(0, 12); }, [s]);
   const temListas = guiaDe(s)?.tiers.length || temFade(s), temTextura = seMove(s) && s.g != null;
@@ -109,7 +114,7 @@ export default function Skin() {
 
       <div className="border-y border-linha bg-chapa">
         <div className="mx-auto grid max-w-[84rem] lg:grid-cols-[minmax(0,1fr)_21rem]">
-          <Palco s={s} seed={seed} flt={flt} cor={cor} className="h-[min(100vw,30rem)] lg:h-[clamp(26rem,56vh,38rem)]" />
+          <Palco s={s} seed={seed} flt={flt} cor={cor} className="h-[min(100vw,30rem)] lg:h-auto lg:min-h-[clamp(26rem,56vh,38rem)]" />
           <div className="flex flex-col border-linha px-5 pt-5 pb-5 lg:border-l">
             <div className="flex items-center gap-2">
               <NumeroSeed seed={seed} />
@@ -137,7 +142,10 @@ export default function Skin() {
         <div className="border-t border-linha"><div className="faixa pt-4 pb-5"><Desgaste s={s} flt={flt} /></div></div>
       </div>
 
-      <TabelaPrecos s={s} flt={flt} />
+      <div className="faixa flex flex-col gap-x-12 gap-y-12 pt-12 empty:hidden xl:flex-row-reverse xl:justify-end">
+        <VendasDoSeed s={s} seed={seed} />
+        <TabelaPrecos s={s} flt={flt} />
+      </div>
 
       {(temListas || temTextura) && <div className={'faixa grid gap-x-16 gap-y-12 pt-12 ' + (temListas && temTextura ? 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]' : '')}>
         <Melhores s={s} seed={seed} tema={tema} />

@@ -1,5 +1,5 @@
 // Contas do site: sorteio do seed, fade, avaliação do seed, link de inspeção e a prévia desenhada.
-import { FADE_W, GUIDE, DP2, DOP, DOPG, MF_SAME, MF_NONE, CH_KNIFE, CH_GOLD, BLUE, GOLD, T } from './listas.js';
+import { FADE_W, GUIDE, DP2, DOP, DOPG, MF_SAME, MF_NONE, CH_KNIFE, CH_GOLD, CH_TIERS, BLUE, GOLD, T } from './listas.js';
 
 export const DESGASTES = [
   { en: 'Factory New', sigla: 'FN', pt: 'Nova de fábrica', de: 0, ate: 0.07 },
@@ -73,8 +73,9 @@ function montarGuia(s) {
   if (s.pn === 'Case Hardened' && (CH_KNIFE[s.w] || CH_GOLD[s.w])) {
     const t = [];
     if (CH_KNIFE[s.w]) t.push(T('Blue gem #1', BLUE[0], 'Considerado o melhor blue gem deste modelo de faca.', CH_KNIFE[s.w]));
+    t.push(...(CH_TIERS[s.w]?.tiers ?? []));
     if (CH_GOLD[s.w]) t.push(T('Gold gem', GOLD, 'Lâmina quase toda dourada, o melhor gold gem citado para este modelo.', CH_GOLD[s.w]));
-    return { geral: 1, src: CH_KNIFE[s.w] ? 'bg' : 'gg', src2: CH_GOLD[s.w] ? 'gg' : null, lead: 'Blue gem é o mais azul, gold gem é o mais dourado. Um seed bom numa faca pode ser comum em outra.', tiers: t };
+    return { geral: 1, src: CH_KNIFE[s.w] ? 'bg' : 'gg', src2: [CH_GOLD[s.w] ? 'gg' : null, ...(CH_TIERS[s.w]?.src ?? [])], lead: 'Blue gem é o mais azul, gold gem é o mais dourado. Um seed bom numa faca pode ser comum em outra.', tiers: t };
   }
   return null;
 }

@@ -1,6 +1,7 @@
 // Preços por desgaste, a partir das vendas e dos anúncios do Skinport (API pública: docs.skinport.com).
 // Uma resposta só, com todas as skins do site, guardada na rede do Netlify e igual para todos os visitantes.
 import { CATALOGO } from '../../servidor/catalogo.mjs';
+import { responder } from '../../servidor/responder.mjs';
 
 const API = 'https://api.skinport.com/v1/', DESGASTE = { 'Factory New': 'FN', 'Minimal Wear': 'MW', 'Field-Tested': 'FT', 'Well-Worn': 'WW', 'Battle-Scarred': 'BS' };
 const ESPERA = 6 * 60; // depois de um 429 o Skinport exige 5 minutos sem nenhum pedido
@@ -37,8 +38,6 @@ export function juntar(vendas, itens) {
   }
   return p;
 }
-
-const responder = (o, s, velho) => Response.json(o, { headers: { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Netlify-CDN-Cache-Control': `public, durable, max-age=${s}, stale-while-revalidate=${velho}`, 'Netlify-Vary': 'query=nada' } });
 
 export default async () => {
   if (Date.now() >= pausaAte) {
