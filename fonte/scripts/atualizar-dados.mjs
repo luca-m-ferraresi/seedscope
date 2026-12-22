@@ -49,7 +49,7 @@ for (const x of porDesgaste) {
 for (const s of skins) if (s.g == null) s.u = Object.values(fotos[s.k]?.[s.pi] ?? {})[0] ?? null;
 
 await writeFile(new URL('skins.json', RAIZ), JSON.stringify(skins));
-await writeFile(new URL('servidor/catalogo.mjs', RAIZ), '// Gerado por fonte/scripts/atualizar-dados.mjs: arma:pintura -> [float mínimo, float máximo]\nexport const CATALOGO = ' + JSON.stringify(Object.fromEntries(skins.map(s => [chave(s.d, s.pi), [s.mn, s.mx]]))) + ';\n');
+await writeFile(new URL('servidor/catalogo.mjs', RAIZ), '// Gerado por fonte/scripts/atualizar-dados.mjs: nome|fase -> arma:pintura\nexport const CATALOGO = ' + JSON.stringify(Object.fromEntries(skins.map(s => [s.n + '|' + (s.ph ?? ''), chave(s.d, s.pi)]))) + ';\n');
 await rm(new URL('img/', RAIZ), { recursive: true, force: true });
 await mkdir(new URL('img/', RAIZ), { recursive: true });
 for (const [k, v] of Object.entries(fotos)) await writeFile(new URL(`img/${k}.json`, RAIZ), JSON.stringify(v));

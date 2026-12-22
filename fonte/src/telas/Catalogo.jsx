@@ -4,9 +4,10 @@ import { Check, ChevronDown, Search } from 'lucide-react';
 import { ST, filtrar, nome } from '../dados.js';
 import { useLoja, ir, linkCat, mudarCatUi } from '../loja.js';
 import { Item } from '../partes/basicos.jsx';
+import { usePrecos, extremos } from '../precos.js';
 import { CatItem } from './Inicio.jsx';
 
-const ORDENS = { raridade: 'Mais raras', nome: 'De A a Z', arma: 'Por arma' };
+const ORDENS = { raridade: 'Mais raras', caras: 'Mais caras', baratas: 'Mais baratas', nome: 'De A a Z', arma: 'Por arma' };
 const LOTE = 60;
 
 function Escolha({ valor, onValor, opcoes, rotulo, className = '' }) {
@@ -42,13 +43,18 @@ function Lateral({ c }) {
 }
 
 export default function Catalogo() {
-  const catId = useLoja(e => e.catId), ui = useLoja(e => e.catUi[e.catId]), c = ST.cat[catId];
+  const catId = useLoja(e => e.catId), ui = useLoja(e => e.catUi[e.catId]), precos = usePrecos(e => e.precos), c = ST.cat[catId];
   const { q = '', ordem = 'raridade', n = LOTE } = ui ?? {};
   const lista = useMemo(() => {
     if (!c) return [];
     const az = (a, b) => nome(a).localeCompare(nome(b));
-    return [...filtrar(c.skins, q)].sort(ordem === 'nome' ? az : ordem === 'arma' ? (a, b) => a.w.localeCompare(b.w) || az(a, b) : (a, b) => b.r - a.r || az(a, b));
-  }, [c, q, ordem]);
+    const l = filtrar(c.skins, q);
+    if (precos && (ordem === 'caras' || ordem === 'baratas')) { // sem preço vai para o fim
+      const v = new Map(l.map(s => { const x = extremos(precos, s); return [s, x ? (ordem === 'caras' ? -x[1] : x[0]) : Infinity]; }));
+      return [...l].sort((a, b) => (v.get(a) === v.get(b) ? az(a, b) : v.get(a) - v.get(b)));
+    }
+    return [...l].sort(ordem === 'nome' ? az : ordem === 'arma' ? (a, b) => a.w.localeCompare(b.w) || az(a, b) : (a, b) => b.r - a.r || az(a, b));
+  }, [c, q, ordem, precos]);
   if (!c) return <Indice />;
   const tipo = ST.cats.find(x => x.kind === 'tipo' && x.t === c.t), armas = tipo ? ST.cats.filter(x => x.kind === 'arma' && x.t === c.t) : [];
   return (
@@ -59,7 +65,7 @@ export default function Catalogo() {
         <div className="mt-5 grid grid-cols-2 gap-2 sm:flex">
           <label className="relative col-span-2 sm:flex-1"><Search size={18} className="absolute top-1/2 left-3 -translate-y-1/2 text-suave" aria-hidden="true" /><span className="sr-only">Filtrar esta lista</span><input type="search" value={q} onChange={e => mudarCatUi(catId, { q: e.target.value, n: LOTE })} placeholder="Filtrar esta lista" className="h-11 w-full rounded border border-linha bg-chapa pr-3 pl-10 text-base placeholder:text-suave" /></label>
           {armas.length > 1 && <Escolha className="lg:hidden" rotulo="Modelo" valor={c.kind === 'arma' ? c.id : tipo.id} onValor={v => ir(linkCat(v))} opcoes={[[tipo.id, 'Todos os modelos'], ...armas.map(a => [a.id, a.rotulo])]} />}
-          <Escolha className={armas.length > 1 ? '' : 'col-span-2'} rotulo="Ordem" valor={ordem} onValor={v => mudarCatUi(catId, { ordem: v, n: LOTE })} opcoes={Object.entries(ORDENS).filter(([k]) => k !== 'arma' || c.kind !== 'arma')} />
+          <Escolha className={armas.length > 1 ? '' : 'col-span-2'} rotulo="Ordem" valor={ordem} onValor={v => mudarCatUi(catId, { ordem: v, n: LOTE })} opcoes={Object.entries(ORDENS).filter(([k]) => (k !== 'arma' || c.kind !== 'arma') && (precos || !['caras', 'baratas'].includes(k)))} />
         </div>
         {lista.length ? <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 xl:grid-cols-5">{lista.slice(0, n).map(s => <Item key={s.i} s={s} comArma={c.kind !== 'arma'} />)}</div>
           : <p className="py-16 text-suave">Nenhuma skin com “{q}” aqui. <button type="button" className="ligacao font-semibold text-tinta" onClick={() => mudarCatUi(catId, { q: '' })}>Limpar o filtro</button></p>}

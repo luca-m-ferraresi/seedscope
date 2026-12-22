@@ -7,13 +7,12 @@
 - `skins.json`: as skins, com float mínimo e máximo, raridade e faixa de pattern.
 - `sheets/`: as miniaturas. `img/`: os endereços das fotos grandes, que vêm do servidor de imagens do Steam.
 - `_headers`: diz ao Netlify para guardar miniaturas e fontes no navegador da pessoa.
-- `netlify/functions/` e `servidor/`: buscam os preços no CSFloat para o site publicado.
-- `iniciar.bat` e `servidor.mjs`: abrem o site no seu computador, com preços, para testar.
+- `netlify/functions/` e `servidor/`: buscam os preços no Skinport.
 - `fonte/`: o código da interface.
 
 ## Publicar
 
-O Netlify publica sozinho quando o repositório muda. Ele só precisa servir a pasta raiz, sem comando de build. As funções de preço em `netlify/functions` são achadas sozinhas.
+O Netlify publica sozinho quando o repositório muda. Ele só precisa servir a pasta raiz, sem comando de build. A função de preços em `netlify/functions` é achada sozinha.
 
 ## Links
 
@@ -24,27 +23,18 @@ O Netlify publica sozinho quando o repositório muda. Ele só precisa servir a p
 | `#catalogo`, `#catalogo-luvas`, `#catalogo-arma-ak47` | o catálogo |
 | `#melhores-patterns` | as listas de seeds |
 
-## Preços (CSFloat)
+## Preços (Skinport)
 
-Para ligar no site publicado:
+Os preços vêm da API pública do Skinport (https://docs.skinport.com), sem chave e sem configuração. O Netlify busca a lista inteira a cada 3 horas, quando alguém visita, e mostra a mesma para todos.
 
-1. Crie uma chave em https://csfloat.com/profile, aba Developer.
-2. No Netlify, abra o projeto e vá em Project configuration > Environment variables. Crie a variável `CSFLOAT_KEY` com a chave e marque que o valor é secreto.
-3. Em Deploys, publique de novo. A variável só vale a partir do próximo deploy.
+- **Preço do desgaste:** mediana das vendas de 30 dias. Com menos de 5 vendas, usa 90 dias. Sem venda nenhuma, usa o anúncio mais barato.
+- **Seed comum:** o preço do desgaste.
+- **Seed de lista ou fade a partir de 95%:** "a partir de" o preço do desgaste, porque o Skinport não separa por seed.
+- **AK-47 Case Hardened, blue gem tier 1 e 2:** o preço do desgaste × quanto a faixa vende acima do comum. Esses números são fixos e ficam em `VALOR`, no fim de `fonte/src/listas.js`, com a fonte e a data. Atualize de vez em quando.
 
-Sem a variável, o site funciona normalmente e só não mostra preços. Nunca coloque a chave em arquivo do repositório nem mande para ninguém: ela também mexe na sua conta de vendas. Se vazar, apague a chave no CSFloat e crie outra.
+O float não muda o preço dentro do mesmo desgaste, e StatTrak e Souvenir não entram.
 
-Para testar no computador: instale o Node.js (https://nodejs.org), abra o `iniciar.bat` (ou rode `node servidor.mjs`) e cole a chave em "Conectar CSFloat". Ela fica em `chave-csfloat.txt`, que o Git ignora.
-
-Como o preço é calculado (`fonte/src/precos.js`):
-
-- **Seed comum:** preço de referência do CSFloat para aquele desgaste × ajuste do float.
-- **Seed de lista ou fade a partir de 95%:** o preço comum × quantas vezes a mais pede o anúncio mais barato daquele seed.
-- **Sem anúncio do seed:** mostra "a partir de" e o botão "Estimar por seeds parecidos", que usa a mediana de até 6 seeds da mesma faixa. Com menos de 3 à venda, não estima.
-
-São preços pedidos, não vendas fechadas, e só de versões normais (sem StatTrak nem Souvenir).
-
-Para não estourar o limite da chave: cada resposta fica guardada 30 minutos e vale para todos os visitantes, cada pessoa pode fazer 60 consultas por minuto, e o site só consulta a skin que alguém abriu. O CSFloat autorizou por escrito o uso no site; guarde essa mensagem.
+Se os preços sumirem muito, é porque o limite gratuito do Skinport é dividido com outros sites hospedados na mesma rede. Crie um acesso de API gratuito na sua conta do Skinport e preencha as variáveis `SKINPORT_CLIENT_ID` e `SKINPORT_CLIENT_SECRET` em Project configuration > Environment variables, no Netlify. Depois publique de novo.
 
 ## 3D (Inspekt)
 

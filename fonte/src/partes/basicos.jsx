@@ -1,6 +1,7 @@
 import { Tooltip } from 'radix-ui';
 import { COLUNAS, ST, nome, urlMini } from '../dados.js';
 import { linkSkin } from '../loja.js';
+import { usePrecos, extremos, reais } from '../precos.js';
 
 export function estiloMini(s) {
   const u = urlMini(s);
@@ -15,11 +16,13 @@ export function estiloMini(s) {
 export const Arte = ({ s, className = '' }) => <div className={'arte ' + className} style={estiloMini(s)} aria-hidden="true" />;
 
 export function Item({ s, comArma = true, atual }) {
+  const x = usePrecos(e => e.precos), v = x && extremos(x, s);
   return (
     <a href={linkSkin(s)} aria-current={atual || undefined} className="item group block min-w-0" title={nome(s)}>
       <span className={'celula ' + (atual ? 'outline-2 outline-offset-2 outline-palha' : '')} style={{ '--rc': s.rc }}><Arte s={s} /></span>
       <span className="mt-2 block truncate font-semibold leading-tight">{s.pn}{s.ph ? ' ' + s.ph : ''}</span>
       {comArma && <span className="block truncate text-sm text-suave">{s.w}</span>}
+      {v && <span className="num mt-0.5 block truncate text-sm">{v[1] > v[0] ? `${reais(v[0])} a ${reais(v[1])}` : reais(v[0])}</span>}
     </a>
   );
 }

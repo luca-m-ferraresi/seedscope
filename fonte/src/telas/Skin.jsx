@@ -10,7 +10,7 @@ import { preparar, desenhar, desenharMapa } from '../previa.js';
 import Palco from '../partes/Palco.jsx';
 import Regua from '../partes/Regua.jsx';
 import Desgaste from '../partes/Desgaste.jsx';
-import { PrecoResumo, Anuncios } from '../partes/Preco.jsx';
+import { PrecoResumo, TabelaPrecos } from '../partes/Preco.jsx';
 import { Dica, Item, corVisivel } from '../partes/basicos.jsx';
 
 const copiar = async (texto, msg) => { try { await navigator.clipboard.writeText(texto); toast.success(msg); } catch { toast.error('O navegador não deixou copiar'); } };
@@ -137,7 +137,7 @@ export default function Skin() {
         <div className="border-t border-linha"><div className="faixa pt-4 pb-5"><Desgaste s={s} flt={flt} /></div></div>
       </div>
 
-      <Anuncios s={s} seed={seed} flt={flt} />
+      <TabelaPrecos s={s} flt={flt} />
 
       {(temListas || temTextura) && <div className={'faixa grid gap-x-16 gap-y-12 pt-12 ' + (temListas && temTextura ? 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]' : '')}>
         <Melhores s={s} seed={seed} tema={tema} />

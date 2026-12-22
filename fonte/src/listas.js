@@ -155,3 +155,13 @@ export const DP2={
  "★ Butterfly Knife | Doppler|Ruby":{src:"mrb",unv:1,lead:"Max Ruby: vermelho mais vivo, quase sem manchas escuras. Lista de uma fonte só (Cubeskins), ainda não confirmada por outra.",tiers:[T("Max Ruby","#e63946","O vermelho mais limpo, segundo a Cubeskins.",[29,36,39,41,53,72,92,121,134,153,159,180,224,241,242,252,281,291,330,344,374,385,393,420,422,428,467,468,494,503,557,576,583,589,602,628,630,651,664,668,681,701,703,704,771,788,793,806,807,832,871,874,888,897,965])]},
  "★ Butterfly Knife | Doppler|Sapphire":{src:"msb",unv:1,lead:"Max Sapphire: azul mais limpo, quase sem manchas escuras. Lista de uma fonte só (Cubeskins), ainda não confirmada por outra.",tiers:[T("Max Sapphire","#1f5bff","O azul mais limpo, segundo a Cubeskins.",[41,72,92,153,180,241,242,252,281,374,420,468,503,576,602,664,704,771,807,874,888,965])]},
  "★ Butterfly Knife | Gamma Doppler|Emerald":{src:"meb",unv:1,lead:"Max Emerald: verde mais vivo, quase sem manchas escuras. Lista de uma fonte só (Cubeskins), ainda não confirmada por outra.",tiers:[T("Max Emerald","#1f9e5a","O verde mais limpo, segundo a Cubeskins.",[41,72,92,153,180,241,242,252,281,374,420,468,503,576,602,664,704,771,807,874,888,965])]}};
+
+// Quanto cada faixa vende acima de um seed comum, onde há levantamento de vendas por seed.
+// Só entraram faixas com 9 vendas ou mais. O 661 fica fora da conta porque vale muito mais que a faixa dele.
+export const VALOR = {
+  "AK-47 | Case Hardened": {
+    fonte:["cs2pattern-prices.com","https://cs2pattern-prices.com/deep-dives/ak-47-case-hardened-patterns"],ate:"20/12/2026",
+    faixas:{"Blue gem tier 1":{MW:31,FT:19,WW:16,BS:8.8},"Blue gem tier 2":{FN:1.9,MW:4.3,FT:3.4,WW:3.3,BS:2.1}},
+    vendas:{661:{FT:{usd:36000,quando:"setembro de 2026",float:0.1813}}}
+  }
+};

@@ -10,8 +10,7 @@ import { ST } from './dados.js';
 import { seMove } from './motor.js';
 import { Dica } from './partes/basicos.jsx';
 import Busca from './partes/Busca.jsx';
-import { JanelaChave } from './partes/Preco.jsx';
-import { ligarPrecos, usePrecos } from './precos.js';
+import { carregarPrecos, usePrecos } from './precos.js';
 import Inicio from './telas/Inicio.jsx';
 import Skin from './telas/Skin.jsx';
 import Catalogo from './telas/Catalogo.jsx';
@@ -38,11 +37,11 @@ function Topo() {
   );
 }
 function Rodape() {
-  const precos = usePrecos(e => e.ligado);
+  const precos = usePrecos(e => !!e.precos);
   return (
     <footer className="mt-20 border-t border-linha"><div className="faixa grid gap-x-12 gap-y-4 py-10 pb-28 text-[.95rem] text-suave md:grid-cols-2 md:pb-10">
       <p className="max-w-[60ch]"><strong className="text-tinta">3D real:</strong> visualizador do <a className="ligacao" href="https://inspekt.gg" target="_blank" rel="noopener">Inspekt</a>, que mostra a skin exata em cada seed e float. <strong className="text-tinta">Prévia:</strong> redistribui a pintura da foto com o deslocamento e o giro reais do seed. Mostra para onde o pattern anda, não a imagem exata do jogo.</p>
-      <p className="max-w-[60ch]">Dados e imagens vêm de arquivos públicos do jogo e do Steam.{precos && <> Os preços são estimativas a partir de anúncios do <a className="ligacao" href="https://csfloat.com" target="_blank" rel="noopener">CSFloat</a>.</>} Counter-Strike e as skins pertencem à Valve. Site sem ligação com a Valve nem com o CSFloat.</p>
+      <p className="max-w-[60ch]">Dados e imagens vêm de arquivos públicos do jogo e do Steam.{precos && <> Os preços vêm do <a className="ligacao" href="https://skinport.com" target="_blank" rel="noopener">Skinport</a> e servem só de referência.</>} Counter-Strike e as skins pertencem à Valve. Site sem ligação com a Valve nem com o Skinport.</p>
     </div></footer>
   );
 }
@@ -75,11 +74,11 @@ function Site() {
         {(abriuSkin || tela === 'skin') && <div hidden={tela !== 'skin'}><Skin /></div>}
         {tela === 'inicio' && <Inicio />}{tela === 'catalogo' && <Catalogo />}{tela === 'guia' && <Guia />}
       </main>
-      <Rodape /><BarraCelular /><Busca /><JanelaChave />
+      <Rodape /><BarraCelular /><Busca />
       <Toaster theme={tema === 'escuro' ? 'dark' : 'light'} position="bottom-right" mobileOffset={{ bottom: 76 }} toastOptions={{ style: { background: 'var(--chapa)', color: 'var(--tinta)', border: '1px solid var(--linha)', fontFamily: 'inherit', fontSize: '1rem' } }} />
     </Tooltip.Provider></MotionConfig>
   );
 }
 createRoot(document.getElementById('site')).render(<Site />);
 iniciar();
-ligarPrecos();
+carregarPrecos();

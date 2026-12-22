@@ -7,6 +7,11 @@ import { createReadStream, existsSync } from 'node:fs';
 const dadosDoSite = () => ({
   name: 'dados-do-site',
   configureServer(server) {
+    server.middlewares.use('/api/precos', async (req, res) => { // no computador, roda a mesma função do Netlify
+      const { default: precos } = await import('../netlify/functions/precos.mjs');
+      res.setHeader('Content-Type', 'application/json');
+      res.end(await (await precos()).text());
+    });
     server.middlewares.use((req, res, next) => {
       const p = req.url.split('?')[0];
       if (!/^\/(skins\.json|config\.js|(sheets|img)\/[\w.-]+)$/.test(p)) return next();
