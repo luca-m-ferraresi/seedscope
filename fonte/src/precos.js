@@ -1,18 +1,18 @@
-// Preço por seed e float. Só funciona com o servidor local (servidor.mjs), que consulta o CSFloat com a chave da pessoa.
+// Preço por seed e float, a partir dos anúncios do CSFloat. Quem consulta o CSFloat é o servidor (netlify/functions no site,
+// servidor.mjs no computador), porque a chave não pode ir para o navegador.
 import { useEffect, useMemo, useState } from 'react';
 import { create } from 'zustand';
 import { guiaDe, faixaDe, tabelaFade, temFade } from './motor.js';
 
-export const usePrecos = create(() => ({ ligado: false, chave: false, dolar: null, c: {}, pedirChave: false, recusada: false }));
+export const usePrecos = create(() => ({ ligado: false, local: false, chave: false, dolar: null, c: {}, pedirChave: false, recusada: false }));
 const set = usePrecos.setState, get = usePrecos.getState;
 export const pedirChave = pedirChave => set({ pedirChave });
 
 export async function ligarPrecos() {
-  if (!['localhost', '127.0.0.1'].includes(location.hostname)) return;
-  try { const j = await (await fetch('/api/estado')).json(); if (j.seedscope) set({ ligado: true, chave: j.chave, dolar: j.dolar }); } catch { /* aberto sem o servidor de preços */ }
+  try { const j = await (await fetch('api/estado')).json(); if (j.seedscope && (j.chave || j.local)) set({ ligado: true, local: j.local, chave: j.chave, dolar: j.dolar }); } catch { /* sem servidor de preços: o site funciona sem eles */ }
 }
 export async function salvarChave(chave) {
-  const j = await fetch('/api/chave', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chave }) }).then(r => r.json()).catch(() => ({ erro: 'rede' }));
+  const j = await fetch('api/chave', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chave }) }).then(r => r.json()).catch(() => ({ erro: 'rede' }));
   if (j.ok) set({ chave: true, recusada: false, c: {}, pedirChave: false });
   return j.erro ?? null;
 }
@@ -24,7 +24,7 @@ export function buscar(k) { // k: "d=7&pi=44&seed=661"
   if (novo(tem)) return pedidos[k] ?? Promise.resolve(tem);
   const por = v => set(e => ({ c: { ...e.c, [k]: v } }));
   por({ indo: true, anuncios: tem?.anuncios });
-  return (pedidos[k] = fetch('/api/anuncios?' + k).then(r => r.json()).catch(() => ({ erro: 'servidor' })).then(j => { por(j); if (j.erro === 'chave') set({ recusada: get().chave, chave: false }); return j; }));
+  return (pedidos[k] = fetch('api/anuncios?' + k).then(r => (r.status === 429 ? { erro: 'limite', ate: Date.now() + 60e3 } : r.json())).catch(() => ({ erro: 'servidor' })).then(j => { por(j); if (j.erro === 'chave') set({ recusada: get().chave, chave: false }); return j; }));
 }
 
 /* Fatias de float: cada consulta cobre uma faixa estreita, então o preço muda ao longo do mesmo desgaste. */
@@ -84,6 +84,12 @@ export function usePreco(s, seed, flt) {
     buscar(alvo.ks);
     return () => { v = false; };
   }, [alvo, ativo]);
+  const ate = (alvo && (c[alvo.kf]?.ate || c[alvo.ks]?.ate)) || 0;
+  useEffect(() => { // acabou a pausa: tenta de novo, cada visitante num momento
+    if (!ate) return;
+    const t = setTimeout(() => setAlvo(a => a && { ...a }), Math.max(1000, ate - Date.now()) + Math.random() * 4000);
+    return () => clearTimeout(t);
+  }, [ate]);
   return useMemo(() => {
     const f = c[kf] ?? vazio, d = c[kd] ?? vazio, x = c[ks] ?? vazio, fam = parentes(s, seed);
     const comum = precoComum(f.anuncios, flt) ?? precoComum(d.anuncios, flt), premio = premioDe(x.anuncios);

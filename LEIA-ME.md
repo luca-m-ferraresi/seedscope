@@ -7,12 +7,13 @@
 - `skins.json`: as skins, com float mínimo e máximo, raridade e faixa de pattern.
 - `sheets/`: as miniaturas. `img/`: os endereços das fotos grandes, que vêm do servidor de imagens do Steam.
 - `_headers`: diz ao Netlify para guardar miniaturas e fontes no navegador da pessoa.
-- `iniciar.bat` e `servidor.mjs`: abrem o site no seu computador, com os preços do CSFloat.
+- `netlify/functions/` e `servidor/`: buscam os preços no CSFloat para o site publicado.
+- `iniciar.bat` e `servidor.mjs`: abrem o site no seu computador, com preços, para testar.
 - `fonte/`: o código da interface.
 
 ## Publicar
 
-O Netlify publica sozinho quando o repositório muda. Ele só precisa servir a pasta raiz, sem comando de build.
+O Netlify publica sozinho quando o repositório muda. Ele só precisa servir a pasta raiz, sem comando de build. As funções de preço em `netlify/functions` são achadas sozinhas.
 
 ## Links
 
@@ -25,19 +26,25 @@ O Netlify publica sozinho quando o repositório muda. Ele só precisa servir a p
 
 ## Preços (CSFloat)
 
-1. Instale o Node.js (versão LTS) em https://nodejs.org.
-2. Dê dois cliques em `iniciar.bat`. O site abre em http://localhost:5173. Em Mac ou Linux, rode `node servidor.mjs`.
-3. Abra uma skin, clique em "Conectar CSFloat" e cole a sua chave, criada em https://csfloat.com/profile, aba Developer.
+Para ligar no site publicado:
 
-A chave fica no arquivo `chave-csfloat.txt`, que o Git ignora. Nunca suba nem mande essa chave para ninguém: ela também mexe na sua conta de vendas. O servidor só lê anúncios e só responde ao seu computador. No site do Netlify os preços não aparecem.
+1. Crie uma chave em https://csfloat.com/profile, aba Developer.
+2. No Netlify, abra o projeto e vá em Project configuration > Environment variables. Crie a variável `CSFLOAT_KEY` com a chave e marque que o valor é secreto.
+3. Em Deploys, publique de novo. A variável só vale a partir do próximo deploy.
 
-Como o preço é calculado:
+Sem a variável, o site funciona normalmente e só não mostra preços. Nunca coloque a chave em arquivo do repositório nem mande para ninguém: ela também mexe na sua conta de vendas. Se vazar, apague a chave no CSFloat e crie outra.
+
+Para testar no computador: instale o Node.js (https://nodejs.org), abra o `iniciar.bat` (ou rode `node servidor.mjs`) e cole a chave em "Conectar CSFloat". Ela fica em `chave-csfloat.txt`, que o Git ignora.
+
+Como o preço é calculado (`fonte/src/precos.js`):
 
 - **Seed comum:** preço de referência do CSFloat para aquele desgaste × ajuste do float.
 - **Seed de lista ou fade a partir de 95%:** o preço comum × quantas vezes a mais pede o anúncio mais barato daquele seed.
 - **Sem anúncio do seed:** mostra "a partir de" e o botão "Estimar por seeds parecidos", que usa a mediana de até 6 seeds da mesma faixa. Com menos de 3 à venda, não estima.
 
-São preços pedidos, não vendas fechadas, e só de versões normais (sem StatTrak nem Souvenir). O CSFloat só é consultado quando você para numa skin, e a resposta vale por 15 minutos. Os termos deles proíbem coleta automática em massa, então não mude isso sem autorização. A conta fica em `fonte/src/precos.js`.
+São preços pedidos, não vendas fechadas, e só de versões normais (sem StatTrak nem Souvenir).
+
+Para não estourar o limite da chave: cada resposta fica guardada 30 minutos e vale para todos os visitantes, cada pessoa pode fazer 60 consultas por minuto, e o site só consulta a skin que alguém abriu. O CSFloat autorizou por escrito o uso no site; guarde essa mensagem.
 
 ## 3D (Inspekt)
 

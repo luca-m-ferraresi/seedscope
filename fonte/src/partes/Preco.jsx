@@ -7,7 +7,7 @@ import { desgasteDe, fixa, guiaDe, temFade } from '../motor.js';
 const n1 = v => v.toLocaleString('pt-BR', { maximumFractionDigits: v < 10 ? 1 : 0 }), nf = v => v.toFixed(4).replace('.', ',');
 const hora = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const buscaSite = (s, x) => `https://csfloat.com/search?def_index=${s.d}&paint_index=${s.pi}&category=1&sort_by=lowest_price${x}`;
-const FALHAS = { rede: 'Não consegui falar com o CSFloat. Confira a internet.', servidor: 'O servidor local parou. Abra o iniciar.bat de novo.', csfloat: 'O CSFloat respondeu com erro. Tente de novo daqui a pouco.' };
+const FALHAS = { rede: 'Não consegui falar com o CSFloat. Confira a internet.', servidor: 'Os preços não responderam. Tente de novo daqui a pouco.', csfloat: 'Os preços do CSFloat estão fora do ar. Tente de novo daqui a pouco.' };
 
 /** Preço em destaque, ao lado da skin. */
 export function PrecoResumo({ s, seed, flt }) {
@@ -16,7 +16,7 @@ export function PrecoResumo({ s, seed, flt }) {
   const caixa = 'mt-5 border-t border-linha pt-4';
   if (!chave) return <div className={caixa}><p className="text-suave">{recusada ? 'O CSFloat não aceitou a chave. Crie outra e conecte de novo.' : 'Para ver os preços, conecte a sua chave do CSFloat.'}</p><button type="button" onClick={() => pedirChave(true)} className="botao botao-leve mt-3">Conectar CSFloat</button></div>;
   const w = desgasteDe(flt), R = v => emReal(v, dolar);
-  const falha = p.erro === 'limite' ? `O CSFloat pediu uma pausa. Volta às ${hora(p.pausa)}.` : p.erro && (FALHAS[p.erro] ?? FALHAS.csfloat);
+  const falha = p.erro === 'limite' ? `Muitas consultas seguidas. Os preços voltam às ${hora(p.pausa)}.` : p.erro && (FALHAS[p.erro] ?? FALHAS.csfloat);
   const texto = {
     comum: `Estimativa para um ${w.sigla} com este float. ${fixa(s) ? 'Nesta skin o seed não muda nada.' : guiaDe(s)?.tiers.length || temFade(s) ? `O seed ${seed} é comum e não muda o preço.` : 'Não conheço lista de seeds mais caros para esta skin.'}`,
     pedido: `Estimativa. Um seed comum sai por ${p.comum && R(p.comum.valor)}, e o ${seed} mais barato à venda pede ${n1(p.vezes ?? 1)} vezes isso.`,
@@ -28,7 +28,7 @@ export function PrecoResumo({ s, seed, flt }) {
     <div className={caixa} aria-live="polite" aria-busy={p.carregando}>
       {p.valor ? <p className="num flex flex-wrap items-baseline gap-x-2"><span className="text-3xl font-bold tracking-tight">{p.tipo === 'piso' && <span className="text-lg font-semibold">a partir de </span>}{R(p.valor)}</span>{dolar && <span className="text-suave">{emDolar(p.valor)}</span>}</p>
         : <p className="text-3xl font-bold text-suave">{p.tipo === 'indo' && !falha ? 'Buscando…' : 'Sem preço'}</p>}
-      <p className="mt-1.5 text-sm text-suave">{falha || (p.tipo === 'indo' ? 'Consultando os anúncios do CSFloat.' : texto)}</p>
+      <p className="mt-1.5 text-sm text-suave">{falha || (p.tipo === 'indo' ? 'Consultando o CSFloat.' : texto)}</p>
       {p.tipo === 'piso' && !p.erro && (p.tentou ? <p className="mt-1 text-sm text-suave">{p.achou ? `Só achei ${p.achou} ${p.achou > 1 ? 'parecidos' : 'parecido'} (${p.fam.nome}) à venda, pouco para estimar.` : `Também não há parecidos (${p.fam.nome}) à venda para comparar.`}</p>
         : <button type="button" disabled={ocupado} onClick={async () => { setOcupado(true); await estimarPeloGrupo(s, p.fam); setOcupado(false); }} className="botao botao-leve mt-3 !min-h-10 text-[.95rem]">{ocupado ? 'Comparando…' : 'Estimar por seeds parecidos'}</button>)}
     </div>
