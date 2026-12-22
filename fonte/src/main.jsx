@@ -10,6 +10,8 @@ import { ST } from './dados.js';
 import { seMove } from './motor.js';
 import { Dica } from './partes/basicos.jsx';
 import Busca from './partes/Busca.jsx';
+import { JanelaChave } from './partes/Preco.jsx';
+import { ligarPrecos } from './precos.js';
 import Inicio from './telas/Inicio.jsx';
 import Skin from './telas/Skin.jsx';
 import Catalogo from './telas/Catalogo.jsx';
@@ -72,10 +74,11 @@ function Site() {
         {(abriuSkin || tela === 'skin') && <div hidden={tela !== 'skin'}><Skin /></div>}
         {tela === 'inicio' && <Inicio />}{tela === 'catalogo' && <Catalogo />}{tela === 'guia' && <Guia />}
       </main>
-      <Rodape /><BarraCelular /><Busca />
+      <Rodape /><BarraCelular /><Busca /><JanelaChave />
       <Toaster theme={tema === 'escuro' ? 'dark' : 'light'} position="bottom-right" mobileOffset={{ bottom: 76 }} toastOptions={{ style: { background: 'var(--chapa)', color: 'var(--tinta)', border: '1px solid var(--linha)', fontFamily: 'inherit', fontSize: '1rem' } }} />
     </Tooltip.Provider></MotionConfig>
   );
 }
 createRoot(document.getElementById('site')).render(<Site />);
 iniciar();
+ligarPrecos();

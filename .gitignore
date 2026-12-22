@@ -1,3 +1,6 @@
 node_modules/
 *.bak
 .DS_Store
+
+# Sua chave do CSFloat. Nunca vai para o GitHub.
+chave-csfloat.txt

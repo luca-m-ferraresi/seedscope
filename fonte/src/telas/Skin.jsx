@@ -10,6 +10,7 @@ import { preparar, desenhar, desenharMapa } from '../previa.js';
 import Palco from '../partes/Palco.jsx';
 import Regua from '../partes/Regua.jsx';
 import Desgaste from '../partes/Desgaste.jsx';
+import { PrecoResumo, Anuncios } from '../partes/Preco.jsx';
 import { Dica, Item, corVisivel } from '../partes/basicos.jsx';
 
 const copiar = async (texto, msg) => { try { await navigator.clipboard.writeText(texto); toast.success(msg); } catch { toast.error('O navegador não deixou copiar'); } };
@@ -117,7 +118,7 @@ export default function Skin() {
                 <button type="button" aria-label="Diminuir 1 seed" disabled={seed <= 0} onClick={() => mudarSeed(seed - 1)} className="botao botao-leve !w-11 !px-0"><Minus size={18} /></button>
               </div>
             </div>
-            <div className="mt-3 min-h-24 lg:min-h-0 lg:flex-1" aria-live="polite">
+            <div className="mt-3 min-h-24 lg:min-h-0" aria-live="polite">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={a.cor ? a.titulo.replace(/[\d,]+%/, '') : a.titulo} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }}>
                   <p className="flex items-start gap-2.5 text-xl font-bold leading-tight"><span className="mt-0.5 h-5 w-1.5 shrink-0" style={{ background: cor || 'var(--linha)' }} />{a.titulo}</p>
@@ -125,7 +126,8 @@ export default function Skin() {
                 </motion.div>
               </AnimatePresence>
             </div>
-            {bons.length > 0 && <div className="mt-4" role="group" aria-labelledby="perto"><p id="perto" className="mb-2 text-sm text-suave">Seeds bons mais perto</p><div className="grid grid-cols-2 gap-2">
+            <PrecoResumo s={s} seed={seed} flt={flt} />
+            {bons.length > 0 && <div className="mt-auto pt-5" role="group" aria-labelledby="perto"><p id="perto" className="mb-2 text-sm text-suave">Seeds bons mais perto</p><div className="grid grid-cols-2 gap-2">
               <button type="button" disabled={ant == null} onClick={() => mudarSeed(ant)} className="botao botao-leve !px-2"><ChevronLeft size={18} aria-hidden="true" />{ant ?? 'Nenhum'}</button>
               <button type="button" disabled={prox == null} onClick={() => mudarSeed(prox)} className="botao botao-leve !px-2">{prox ?? 'Nenhum'}<ChevronRight size={18} aria-hidden="true" /></button>
             </div></div>}
@@ -134,6 +136,8 @@ export default function Skin() {
         <div className="border-t border-linha"><div className="faixa pt-4 pb-4"><Regua marcas={marcas} seed={seed} onSeed={mudarSeed} texto={a.titulo} />{fixa(s) && <p className="mt-2 text-suave">Nesta skin todos os seeds são iguais.</p>}</div></div>
         <div className="border-t border-linha"><div className="faixa pt-4 pb-5"><Desgaste s={s} flt={flt} /></div></div>
       </div>
+
+      <Anuncios s={s} seed={seed} flt={flt} />
 
       {(temListas || temTextura) && <div className={'faixa grid gap-x-16 gap-y-12 pt-12 ' + (temListas && temTextura ? 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]' : '')}>
         <Melhores s={s} seed={seed} tema={tema} />

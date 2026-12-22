@@ -7,6 +7,7 @@
 - `skins.json`: as skins, com float mínimo e máximo, raridade e faixa de pattern.
 - `sheets/`: as miniaturas. `img/`: os endereços das fotos grandes, que vêm do servidor de imagens do Steam.
 - `_headers`: diz ao Netlify para guardar miniaturas e fontes no navegador da pessoa.
+- `iniciar.bat` e `servidor.mjs`: abrem o site no seu computador, com os preços do CSFloat.
 - `fonte/`: o código da interface.
 
 ## Publicar
@@ -21,6 +22,22 @@ O Netlify publica sozinho quando o repositório muda. Ele só precisa servir a p
 | `#ak-47-case-hardened` | a skin no melhor seed conhecido |
 | `#catalogo`, `#catalogo-luvas`, `#catalogo-arma-ak47` | o catálogo |
 | `#melhores-patterns` | as listas de seeds |
+
+## Preços (CSFloat)
+
+1. Instale o Node.js (versão LTS) em https://nodejs.org.
+2. Dê dois cliques em `iniciar.bat`. O site abre em http://localhost:5173. Em Mac ou Linux, rode `node servidor.mjs`.
+3. Abra uma skin, clique em "Conectar CSFloat" e cole a sua chave, criada em https://csfloat.com/profile, aba Developer.
+
+A chave fica no arquivo `chave-csfloat.txt`, que o Git ignora. Nunca suba nem mande essa chave para ninguém: ela também mexe na sua conta de vendas. O servidor só lê anúncios e só responde ao seu computador. No site do Netlify os preços não aparecem.
+
+Como o preço é calculado:
+
+- **Seed comum:** preço de referência do CSFloat para aquele desgaste × ajuste do float.
+- **Seed de lista ou fade a partir de 95%:** o preço comum × quantas vezes a mais pede o anúncio mais barato daquele seed.
+- **Sem anúncio do seed:** mostra "a partir de" e o botão "Estimar por seeds parecidos", que usa a mediana de até 6 seeds da mesma faixa. Com menos de 3 à venda, não estima.
+
+São preços pedidos, não vendas fechadas, e só de versões normais (sem StatTrak nem Souvenir). O CSFloat só é consultado quando você para numa skin, e a resposta vale por 15 minutos. Os termos deles proíbem coleta automática em massa, então não mude isso sem autorização. A conta fica em `fonte/src/precos.js`.
 
 ## 3D (Inspekt)
 
