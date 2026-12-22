@@ -40,7 +40,7 @@ Se os preços sumirem muito, é porque o limite gratuito do Skinport é dividido
 
 O gráfico "Vendas do seed" mostra as últimas vendas daquele seed no CSFloat. É um widget grátis do cs2pattern-prices.com, feito para outros sites, e se atualiza sozinho. A única condição é manter o link de crédito embaixo dele: não apague.
 
-`netlify/functions/seeds.mjs` lê o mapa do site deles uma vez por dia para saber quais seeds têm gráfico. Se falhar, só os seeds de `GRUPOS`, em `listas.js`, mostram o gráfico.
+`netlify/functions/seeds.mjs` lê o mapa do site deles uma vez por dia para saber quais seeds têm gráfico. O mapa só lista seeds que já tiveram venda. Os grupos completos dos mais famosos ficam em `GRUPOS`, em `listas.js`, e valem também se a função falhar.
 
 ### Preço em destaque dos seeds caros
 

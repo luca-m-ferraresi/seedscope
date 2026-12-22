@@ -1,5 +1,5 @@
 import { ExternalLink } from 'lucide-react';
-import { usePrecos, precoDe, porDesgaste, gruposDaSkin, reais, cercaDe, dolares, quandoFoi } from '../precos.js';
+import { usePrecos, precoDe, porDesgaste, gruposDaSkin, temVenda, reais, cercaDe, dolares, quandoFoi } from '../precos.js';
 import { ATE } from '../listas.js';
 import { fixa, guiaDe, temFade } from '../motor.js';
 import { mudarFloat } from '../loja.js';
@@ -15,9 +15,9 @@ export function PrecoResumo({ s, seed, flt }) {
   if (!e.precos && !deSeed) return null;
   const origem = b && (b.dias ? `Mediana de ${plural(b.vendas, 'venda', 'vendas')} de ${W} no Skinport em ${b.dias} dias.` : `Sem vendas de ${W} em 90 dias. É o anúncio mais barato no Skinport.`);
   const comum = b ? ` Um ${W} comum sai por ${reais(b.valor)}.` : '', vazio = p.tipo === 'nada' || p.tipo === 'outro';
-  const sobreSeed = fixa(s) ? 'Nesta skin o seed não muda nada.' : guiaDe(s)?.tiers.length || temFade(s) || gruposDaSkin(e.grupos, s) ? `O seed ${seed} é comum e não muda o preço.` : 'Não conheço lista de seeds mais caros para esta skin.';
-  const topo = p.tipo === 'grupo' && p.faixa?.name.includes('#1');
-  const antes = p.tipo === 'piso' || topo ? 'a partir de ' : p.tipo === 'oferta' ? 'oferta de ' : p.valor && !['comum', 'perto'].includes(p.tipo) ? 'cerca de ' : '';
+  const sobreSeed = fixa(s) ? 'Nesta skin o seed não muda nada.' : guiaDe(s)?.tiers.length || temFade(s) ? `O seed ${seed} é comum e não muda o preço.` : gruposDaSkin(e.grupos, s) ? `Não achei nada que faça o ${seed} valer mais.` : 'Não conheço lista de seeds mais caros para esta skin.';
+  const vendido = p.grupo && temVenda(e, s, seed), topo = p.tipo === 'grupo' && p.faixa?.name.includes('#1');
+  const antes = p.tipo === 'piso' || topo ? 'a partir de ' : p.tipo === 'oferta' ? 'oferta de ' : p.valor && !['comum', 'geral', 'perto'].includes(p.tipo) ? 'cerca de ' : '';
   const fonte = r?.fonte ?? (deSeed || ['faixa', 'perto', 'outro'].includes(p.tipo) || p.irmao ? p.ref?.fonte : null);
   return (
     <div className="mt-5 border-t border-linha pt-4" aria-live="polite" data-preco={p.tipo}>
@@ -29,7 +29,8 @@ export function PrecoResumo({ s, seed, flt }) {
         {p.tipo === 'faixa' && <>Estimativa.{comum} Os {p.faixa.name.toLowerCase()} vendem por cerca de {virgula(p.vezes)} vezes isso.</>}
         {p.tipo === 'grupo' && <>Seeds do mesmo grupo ({p.grupo.nome}) vendem por {dolares(p.usd)} em {W}, na mediana até {ATE}.{topo && ' Este é o melhor do grupo e deve valer mais.'}{comum}</>}
         {p.tipo === 'perto' && <>{origem} O grupo deste seed ({p.grupo.nome}) não vende acima do comum: a mediana é {dolares(p.usd)}.</>}
-        {p.tipo === 'piso' && <>Um {W} comum custa isso. O {seed}{p.faixa ? ` (${p.faixa.name})` : ''} {p.faixa || !p.grupo ? 'vale mais, mas não tenho um preço médio dele.' : 'faz parte de um grupo procurado.'}{p.irmao && ` Do mesmo tier, o ${p.irmao.seed} saiu por ${dolares(p.irmao.usd)} em ${W}.`}{p.grupo && ' O gráfico mais abaixo mostra as vendas dele, se houver.'}</>}
+        {p.tipo === 'piso' && <>Um {W} comum custa isso. O {seed}{p.faixa ? ` (${p.faixa.name})` : ''} vale mais, mas não tenho um preço médio dele.{p.irmao && ` Do mesmo tier, o ${p.irmao.seed} saiu por ${dolares(p.irmao.usd)} em ${W}.`}{vendido && ' O gráfico mais abaixo mostra as vendas dele.'}</>}
+        {p.tipo === 'geral' && <>{origem} Soma todos os seeds.{!temFade(s) && ` O ${seed} é do grupo ${p.grupo.nome}.`}{vendido && ` O gráfico mais abaixo mostra as vendas do ${seed}.`}</>}
         {p.tipo === 'mediana' && <>Mediana das vendas do {seed} em {W} até {ATE}: {dolares(p.usd)}.{comum}</>}
         {p.tipo === 'venda' && <>Vendida por {dolares(p.usd)} em {quandoFoi(r.quando)}, com float {virgula(r.float)}.{comum}</>}
         {(p.tipo === 'oferta' || p.tipo === 'relato') && <>{r.texto ?? `Venda noticiada em ${quandoFoi(r.quando)}, por cerca de ${dolares(p.usd)}. Não achei registro público dela.`}{comum}</>}

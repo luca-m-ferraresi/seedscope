@@ -215,9 +215,10 @@ export const VALOR={
  "★ Sport Gloves | Nocts":{fonte:CPP("weapons/sport-gloves/nocts"),
   grupos:{"max-black-1":{MW:1025,FT:650,WW:535,BS:330},"max-black-2":{MW:1000,FT:580,WW:430,BS:375},"max-black-3":{MW:850,FT:477,WW:411,BS:327}}}
 };
-// Grupos usados até (ou se não) chegar a lista completa de api/seeds.
+// Grupos completos dos seeds mais famosos. api/seeds só traz seeds que já tiveram venda; estes entram mesmo sem venda.
 export const GRUPOS={
  "ak-47/case-hardened":{"blue-gems-1":[151,179,321,387,661,670,955]},
  "karambit/case-hardened":{"blue-gems-1":[73,269,321,387,442,463,510,776,809,853,888,905]},
- "karambit/marble-fade":{"fire-ice-1":[16,146,241,359,393,412,541,602,649,688,701]}
+ "karambit/marble-fade":{"fire-ice-1":[16,146,241,359,393,412,541,602,649,688,701]},
+ "butterfly-knife/case-hardened":{"blue-gems-1":[182,194,283,330,494,694,703,838,891,913,917]}
 };

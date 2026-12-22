@@ -4,9 +4,14 @@ import { create } from 'zustand';
 import { guiaDe, faixaDe, tabelaFade, desgasteDe, DESGASTES } from './motor.js';
 import { VALOR, GRUPOS } from './listas.js';
 
-export const usePrecos = create(() => ({ precos: null, dolar: null, em: 0, grupos: GRUPOS }));
-const buscar = async (u, ok) => { try { const j = await (await fetch(u)).json(); if (ok(j)) usePrecos.setState(j); } catch { /* sem isso o site funciona igual */ } };
-export const carregarPrecos = () => Promise.all([buscar('api/precos', j => j.precos), buscar('api/seeds', j => j.grupos)]);
+export const usePrecos = create(() => ({ precos: null, dolar: null, em: 0, grupos: GRUPOS, comVenda: null })); // comVenda: os seeds com venda registrada, quando api/seeds responde
+const buscar = async (u, ler) => { try { const e = ler(await (await fetch(u)).json()); if (e) usePrecos.setState(e); } catch { /* sem isso o site funciona igual */ } };
+export const carregarPrecos = () => Promise.all([buscar('api/precos', j => j.precos && j), buscar('api/seeds', j => j.grupos && { grupos: juntar(j.grupos), comVenda: j.grupos })]);
+function juntar(vivos) {
+  const g = { ...vivos };
+  for (const [k, l] of Object.entries(GRUPOS)) { g[k] = { ...g[k] }; for (const [id, seeds] of Object.entries(l)) g[k][id] = [...new Set([...seeds, ...(g[k][id] ?? [])])]; }
+  return g;
+}
 
 const abrir = c => c && { valor: c[0], vendas: c[1], dias: c[2], menor: c[3], anuncios: c[4], link: c[5] && 'https://skinport.com/item/' + c[5] };
 /** Preço em cada desgaste que a skin pode ter. */
@@ -20,14 +25,23 @@ export function extremos(precos, s) {
 
 /* Grupos de seeds do cs2pattern-prices.com. Os nomes dos endereços deles saem do nome da skin: "karambit/doppler-ruby". */
 const PAGINA = 'https://cs2pattern-prices.com/weapons/', hifen = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const ordem = id => +(/-(\d)$/.exec(id)?.[1] ?? 0);
-const nomeGrupo = id => id.replace(/-(\d)$/, ' tier $1').replace(/-/g, ' ').replace(/(^| )(?!tier)[a-z]/g, c => c.toUpperCase()).replace('Fire Ice', 'Fire & Ice');
+const pct = id => /^(\d{2,3})(-|$)/.exec(id)?.[1]; // nas skins Fade o grupo é a porcentagem: "100", "99"…
+const ordem = id => (pct(id) ? 100 - pct(id) : +(/(?:^|-)(\d)$/.exec(id)?.[1] ?? 0));
+const NOMES = { 'fire-ice': 'Fire & Ice', pussy: 'Desenho explícito', 'double-dick': 'Desenho explícito nas duas', 'left-dick': 'Desenho explícito na esquerda', 'right-dick': 'Desenho explícito na direita' };
+function nomeGrupo(id) {
+  if (pct(id)) return `Fade ${pct(id)}%`;
+  const [, base, tier] = /^(.*?)-?(\d)?$/.exec(id), n = NOMES[base] ?? base.replace(/-/g, ' ').replace(/(^| )[a-z]/g, c => c.toUpperCase());
+  return [n, tier && 'tier ' + tier].filter(Boolean).join(' ').replace(/^tier/, 'Tier');
+}
+const chaveDe = s => hifen(s.w) + '/' + hifen(s.pn + ' ' + (s.ph ?? ''));
 /** Grupos da skin, do mais valioso para o menos, ou null se ela não é acompanhada. */
 export function gruposDaSkin(grupos, s) {
-  const chave = hifen(s.w) + '/' + hifen(s.pn + ' ' + (s.ph ?? '')), g = grupos?.[chave];
+  const chave = chaveDe(s), g = grupos?.[chave];
   return g ? Object.entries(g).sort((a, b) => ordem(a[0]) - ordem(b[0])).map(([id, seeds]) => ({ id, seeds, nome: nomeGrupo(id), url: PAGINA + chave + '/' + id })) : null;
 }
 export const grupoDe = (grupos, s, seed) => { const g = gruposDaSkin(grupos, s)?.find(g => g.seeds.includes(seed)); return g ? { ...g, pagina: g.url + '/' + seed } : null; };
+/** Se há venda registrada do seed. Sem resposta de api/seeds não dá para saber, e o próprio gráfico avisa. */
+export const temVenda = ({ comVenda }, s, seed) => !comVenda || Object.values(comVenda[chaveDe(s)] ?? {}).some(l => l.includes(seed));
 
 const ORDEM = DESGASTES.map(w => w.sigla), maisPerto = (l, flt) => l.reduce((a, b) => (a.float != null && b.float != null && Math.abs(b.float - flt) < Math.abs(a.float - flt) ? b : a));
 /**
@@ -45,11 +59,11 @@ export function precoDe({ precos, dolar, grupos }, s, seed, flt) {
   const outro = reg && ORDEM.filter(k => reg[k]).sort((a, b) => Math.abs(ORDEM.indexOf(a) - ORDEM.indexOf(W)) - Math.abs(ORDEM.indexOf(b) - ORDEM.indexOf(W)))[0];
   if (outro) return { ...p, tipo: 'outro', outro, r: reg[outro][0] };
   if (!base) return { ...p, tipo: 'nada' };
-  if (faixa || grupo || tabelaFade(s)?.[seed] >= 95) {
+  if (faixa || tabelaFade(s)?.[seed] >= 95) {
     const irmao = faixa && Object.entries(ref?.seeds ?? {}).find(([x, v]) => v[W] && !v[W][0].oferta && faixa.seeds.includes(+x));
     return { ...p, tipo: 'piso', valor: base.valor, irmao: irmao && { seed: irmao[0], usd: irmao[1][W][0].usd } };
   }
-  return { ...p, tipo: 'comum', valor: base.valor };
+  return { ...p, tipo: grupo ? 'geral' : 'comum', valor: base.valor };
 }
 
 const f = (moeda, o) => { const n = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: moeda, ...o }); return v => n.format(v).replace('US$', 'US$ ').replace(/\s+/g, '\u00a0'); };

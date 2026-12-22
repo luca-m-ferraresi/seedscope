@@ -89,8 +89,8 @@ function Textura({ s, seed, flt, cor }) {
 export default function Skin() {
   const { skin: s, seed, flt, tema } = useLoja();
   const grupo = usePrecos(e => grupoDe(e.grupos, s, seed)?.nome), acompanhada = usePrecos(e => !!gruposDaSkin(e.grupos, s)), a = { ...avaliar(s, seed) };
-  if (!a.cor && grupo) Object.assign(a, { titulo: 'Seed procurado', texto: `Faz parte do grupo ${grupo}, que os colecionadores acompanham. O gráfico mais abaixo mostra as vendas dele.` });
-  else if (!a.cor && !guiaDe(s) && acompanhada) Object.assign(a, { titulo: 'Pattern comum', texto: 'Não está em nenhum dos grupos valorizados desta skin. Eles aparecem mais abaixo, em Vendas por seed.' });
+  if (!a.cor && grupo) Object.assign(a, { titulo: grupo, texto: 'É assim que os colecionadores classificam este seed. O gráfico mais abaixo mostra as vendas dele.' });
+  else if (!a.cor && !guiaDe(s) && acompanhada) Object.assign(a, { titulo: 'Pattern comum', texto: 'Não achei venda deste seed entre os grupos que os colecionadores acompanham. Eles aparecem mais abaixo, em Vendas por seed.' });
   const cor = a.cor ? corVisivel(a.cor, tema) : null, marcas = marcasDe(s), bons = useMemo(() => bonsDe(s), [s]);
   const ant = bons.findLast(x => x < seed), prox = bons.find(x => x > seed), idArma = 'arma-' + s.w.toLowerCase().replace(/[^a-z0-9]/g, '');
   const outras = useMemo(() => { const l = ST.S.filter(x => x.k === s.k && !(x.pn === s.pn && x.ph)); const i = l.indexOf(s); return [...l.slice(i + 1), ...l.slice(0, Math.max(0, i))].sort((x, y) => y.r - x.r).slice(0, 12); }, [s]);
